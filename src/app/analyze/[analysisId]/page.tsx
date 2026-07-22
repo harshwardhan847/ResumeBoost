@@ -1,18 +1,11 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { use } from "react";
-
-import { AnalysisReport } from "@/components/analysis/analysis-report";
-
-export default function AnalysisReportPage({
+// Reports live in the dashboard now; preserve the analysis id on redirect.
+export default async function AnalysisReportRedirect({
   params,
 }: {
   params: Promise<{ analysisId: string }>;
 }) {
-  const { analysisId } = use(params);
-  return (
-    <div className="px-4 py-12 sm:px-6 lg:px-8">
-      <AnalysisReport analysisId={analysisId} />
-    </div>
-  );
+  const { analysisId } = await params;
+  redirect(`/dashboard/analysis/${analysisId}`);
 }

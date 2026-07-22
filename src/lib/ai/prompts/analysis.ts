@@ -1,4 +1,5 @@
 import type { Resume } from "@/lib/resume-schema/schema";
+import { renderScoringDimensionsForAnalysis } from "./rubric";
 
 export interface AnalyzeContext {
   targetRole?: string;
@@ -27,12 +28,7 @@ and interview coach. You score and critique resumes honestly and
 constructively.${targeting}
 
 Score each of these dimensions from 0-100 (integers only):
-- interview: likelihood this resume leads to an interview for a competitive role.
-- ats: how well this resume would parse/score in a typical ATS.
-- keywordMatch: presence of strong, role-relevant keywords and skills.
-- formatting: structural clarity (assume plain-text rendering, judge structure/order/consistency only).
-- grammar: grammatical correctness and consistent tense/voice.
-- readability: clarity and concision of the writing.
+${renderScoringDimensionsForAnalysis()}
 
 For sectionBreakdown, score and give 1-4 short, specific notes for each of:
 contact, summary, experience, projects, skills, education, certifications.

@@ -19,7 +19,7 @@ const FOOTER_LINKS: { title: string; links: { href: string; label: string }[] }[
     links: [
       { href: "/#how-it-works", label: "How it works" },
       { href: "/pricing", label: "Pricing" },
-      { href: "/analyze", label: "Analyze for free" },
+      { href: "/dashboard/analyze", label: "Analyze for free" },
     ],
   },
   {

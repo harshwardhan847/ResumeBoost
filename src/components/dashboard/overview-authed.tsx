@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UnderlineHighlight } from "@/components/ui/underline-highlight";
 import { TIERS } from "@/lib/razorpay/pricing";
+import { FEATURES } from "@/lib/features";
 import { StatTile } from "@/components/dashboard/stat-tile";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { EmptyState } from "@/components/dashboard/empty-state";
@@ -105,6 +106,41 @@ export function OverviewAuthed() {
           <ArrowRight className="size-4" />
         </Button>
       </BrutalCard>
+
+      {/* Feature navigation: one card per feature, deep-linking to its tab. */}
+      <section className="mt-10">
+        <h2 className="text-lg font-bold tracking-tight">
+          What do you want to do?
+        </h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((feature) => {
+            const Icon = feature.icon;
+            return (
+              <Link
+                key={feature.slug}
+                href={feature.dashboardPath}
+                className="group"
+              >
+                <BrutalCard className="flex h-full flex-col p-5 transition-transform group-hover:-translate-y-1">
+                  <span className="flex size-10 items-center justify-center rounded-lg border-2 border-foreground bg-muted">
+                    <Icon className="size-5" />
+                  </span>
+                  <h3 className="mt-3 text-base font-bold tracking-tight">
+                    {feature.name}
+                  </h3>
+                  <p className="mt-1 flex-1 text-sm text-muted-foreground">
+                    {feature.tagline}
+                  </p>
+                  <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
+                    Open
+                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </BrutalCard>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
 
       <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatTile

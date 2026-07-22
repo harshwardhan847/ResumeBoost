@@ -16,10 +16,9 @@ export function AuthUnavailable() {
           Authentication is powered by Clerk, which needs API keys set in the
           environment. Add <code className="font-mono">NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY</code>{" "}
           and <code className="font-mono">CLERK_SECRET_KEY</code> to enable it.
-          The free resume analysis works without signing in.
         </p>
-        <Button variant="pill" className="mt-6 w-full" render={<Link href="/analyze" />}>
-          Analyze a resume for free
+        <Button variant="pill" className="mt-6 w-full" render={<Link href="/" />}>
+          Back to home
         </Button>
       </BrutalCard>
     </div>

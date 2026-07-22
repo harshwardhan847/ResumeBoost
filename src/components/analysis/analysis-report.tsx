@@ -138,7 +138,7 @@ export function AnalysisReport({ analysisId }: { analysisId: string }) {
         <Button
           variant="pill"
           size="lg"
-          render={<Link href={`/checkout?analysisId=${analysisId}`} />}
+          render={<Link href={`/dashboard/checkout?analysisId=${analysisId}`} />}
         >
           See optimization plans
         </Button>

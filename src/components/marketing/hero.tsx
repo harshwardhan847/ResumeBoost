@@ -39,7 +39,7 @@ function Hero() {
             <Button
               size="xl"
               variant="pill"
-              render={<Link href="/analyze" />}
+              render={<Link href="/dashboard/analyze" />}
             >
               <Sparkles className="size-4" />
               Analyze my resume free

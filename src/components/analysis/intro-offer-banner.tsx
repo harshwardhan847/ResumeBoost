@@ -68,8 +68,8 @@ export function IntroOfferBanner({ analysisId }: { analysisId: string }) {
   // While the offer window is live, checkout opens on the intro deal. Once it
   // lapses, hand off to standard pricing so the urgency stays honest.
   const href = live
-    ? `/checkout?analysisId=${analysisId}&offer=intro`
-    : `/checkout?analysisId=${analysisId}`;
+    ? `/dashboard/checkout?analysisId=${analysisId}&offer=intro`
+    : `/dashboard/checkout?analysisId=${analysisId}`;
 
   return (
     <BrutalCard

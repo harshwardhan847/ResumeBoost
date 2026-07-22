@@ -19,7 +19,7 @@ export function HeaderAuth() {
         >
           Sign in
         </Link>
-        <Button variant="pill" render={<Link href="/analyze" />}>
+        <Button variant="pill" render={<Link href="/dashboard/analyze" />}>
           Analyze for free
         </Button>
       </>
@@ -40,7 +40,7 @@ function HeaderAuthClerk() {
         >
           Dashboard
         </Link>
-        <Button variant="pill" render={<Link href="/analyze" />}>
+        <Button variant="pill" render={<Link href="/dashboard/analyze" />}>
           Analyze
         </Button>
         <UserButton />
@@ -56,7 +56,7 @@ function HeaderAuthClerk() {
       >
         Sign in
       </Link>
-      <Button variant="pill" render={<Link href="/analyze" />}>
+      <Button variant="pill" render={<Link href="/dashboard/analyze" />}>
         Analyze for free
       </Button>
     </>

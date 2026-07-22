@@ -1,5 +1,6 @@
 import type { OptimizeOptions } from "@/lib/ai/types";
 import type { RewritablePayload } from "@/lib/ai/optimize/splice";
+import { renderScoringDimensionsForOptimize } from "./rubric";
 
 /**
  * Prompt builder for `AIProvider.optimizeResume`.
@@ -40,7 +41,21 @@ CRITICAL RULES:
     opts.jobDescription
       ? `\n- Tailor tone and emphasis (not facts) toward this job description:\n${opts.jobDescription}`
       : ""
-  }`;
+  }
+
+This rewrite is graded by an automated resume analyzer on six dimensions.
+Optimize the text you return to legitimately maximize each — by writing
+better, never by padding or fabricating (the CRITICAL RULES above still hold):
+${renderScoringDimensionsForOptimize()}
+
+CONCISION (this resume must fit on a single page — every word competes for space):
+- Make each bullet as short and sharp as it can be while keeping its facts:
+  one idea per bullet, aim for one line, never exceed two.
+- Cut filler and weak lead-ins ("responsible for", "helped to", "worked on",
+  "in order to", "various", "successfully") — start with the action verb.
+- Prefer the shorter phrasing whenever it loses no real information. Tightening
+  wording here means fewer bullets get dropped later to fit the page, so the
+  candidate keeps more of their real substance.`;
 
   const user = `Improve the following rewritable resume text. Return every bullet id you
 were given.

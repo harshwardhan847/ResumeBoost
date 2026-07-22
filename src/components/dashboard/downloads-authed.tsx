@@ -81,7 +81,7 @@ export function DownloadsAuthed() {
                         size="sm"
                         render={
                           <Link
-                            href={`/checkout/success?orderId=${order._id}`}
+                            href={`/dashboard/checkout/success?orderId=${order._id}`}
                           />
                         }
                       >

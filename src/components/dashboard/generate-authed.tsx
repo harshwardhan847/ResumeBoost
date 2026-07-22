@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useQuery } from "convex/react";
 import { format } from "date-fns";
-import { Sparkles } from "lucide-react";
+import { ArrowRight, PencilLine, Sparkles } from "lucide-react";
 
 import { api } from "@convex/_generated/api";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +42,32 @@ export function GenerateAuthed() {
           compactSubtitle="We'll score it first, then generate the improved version."
         />
       </section>
+
+      <BrutalCard className="mt-6 flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+        <div className="flex items-start gap-4">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border-2 border-foreground bg-muted">
+            <PencilLine className="size-6" />
+          </span>
+          <div>
+            <h2 className="text-lg font-bold tracking-tight sm:text-xl">
+              No resume yet? Build one from scratch
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Answer a few quick questions, get a free score, then generate your
+              optimized one-page resume for ₹20.
+            </p>
+          </div>
+        </div>
+        <Button
+          variant="pill-outline"
+          size="lg"
+          className="shrink-0"
+          render={<Link href="/dashboard/build" />}
+        >
+          Start building
+          <ArrowRight className="size-4" />
+        </Button>
+      </BrutalCard>
 
       {(analyses === undefined || complete.length > 0) && (
         <section className="mt-14">

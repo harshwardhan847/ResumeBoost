@@ -1,31 +1,15 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-
-import { isClerkConfigured } from "@/components/providers/app-providers";
-import { AuthRequiredNotice } from "@/components/checkout/auth-required-notice";
-import { CheckoutAuthed } from "@/components/checkout/checkout-authed";
-
-function CheckoutInner() {
-  const params = useSearchParams();
-  const analysisId = params.get("analysisId");
-  const offerIntro = params.get("offer") === "intro";
-
-  if (!isClerkConfigured) {
-    return (
-      <div className="px-4 py-20">
-        <AuthRequiredNotice />
-      </div>
-    );
-  }
-  return <CheckoutAuthed analysisId={analysisId} offerIntro={offerIntro} />;
-}
-
-export default function CheckoutPage() {
-  return (
-    <Suspense fallback={<div className="px-4 py-20 text-center text-muted-foreground">Loading…</div>}>
-      <CheckoutInner />
-    </Suspense>
-  );
+// Checkout now lives inside the dashboard. Preserve the analysisId/offer query.
+export default async function CheckoutRedirect({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const sp = await searchParams;
+  const qs = new URLSearchParams();
+  if (typeof sp.analysisId === "string") qs.set("analysisId", sp.analysisId);
+  if (typeof sp.offer === "string") qs.set("offer", sp.offer);
+  const q = qs.toString();
+  redirect(`/dashboard/checkout${q ? `?${q}` : ""}`);
 }

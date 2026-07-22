@@ -3,6 +3,7 @@ import {
   Gauge,
   IdCard,
   Mail,
+  PencilLine,
   ShieldCheck,
   Target,
   type LucideIcon,
@@ -369,6 +370,60 @@ export const FEATURES: Feature[] = [
       {
         q: "Does it post to LinkedIn for me?",
         a: "No. You get the copy to paste into your profile yourself.",
+      },
+    ],
+  },
+  {
+    slug: "resume-builder",
+    name: "Resume Builder",
+    icon: PencilLine,
+    metaTitle: "Free Resume Builder — Create an ATS Resume from Scratch",
+    metaDescription:
+      "No resume yet? Build one from scratch: fill in your details step by step, get a free AI score, then generate an optimized, one-page ATS-safe PDF and DOCX for ₹20.",
+    keywords: [
+      "resume builder",
+      "create resume from scratch",
+      "online resume maker",
+      "ATS resume builder",
+      "build a resume",
+    ],
+    h1: "Build a resume from scratch",
+    tagline:
+      "No resume to upload? Fill in your details step by step, get a free score, then generate an optimized one-page resume for ₹20.",
+    kind: "generate",
+    dashboardPath: "/dashboard/build",
+    ctaHref: "/dashboard/build",
+    ctaLabel: "Start building",
+    benefits: [
+      {
+        title: "Guided, step by step",
+        description:
+          "A short series of questions — contact, experience, projects, skills — turns your details into a structured resume.",
+      },
+      {
+        title: "Free score before you pay",
+        description:
+          "We analyze what you build for free, so you see your interview and ATS scores before deciding to generate.",
+      },
+      {
+        title: "One-page, ATS-safe output",
+        description:
+          "Pay ₹20 to generate an optimized, one-page resume that Applicant Tracking Systems parse cleanly — as PDF and DOCX.",
+      },
+    ],
+    steps: [
+      "Fill in your details step by step in the builder.",
+      "Get a free AI score and see what to improve.",
+      "Pay ₹20 to generate your optimized resume as PDF and DOCX.",
+    ],
+    faqs: [
+      {
+        q: "Do I need an existing resume?",
+        a: "No — that's the point. The builder walks you through everything from scratch and turns it into a scored, ATS-ready resume.",
+      },
+      {
+        q: "How much does it cost?",
+        a: "Building and scoring are free. Generating the optimized, downloadable resume is ₹20 for your first one (standard pricing after that).",
       },
     ],
   },

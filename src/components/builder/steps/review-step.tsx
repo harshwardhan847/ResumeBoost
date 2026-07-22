@@ -56,7 +56,7 @@ function ReviewSection({
           <Icon className="size-4.5 text-muted-foreground" />
           <h3 className="text-sm font-bold tracking-wide uppercase">{title}</h3>
         </div>
-        <Button variant="ghost" size="sm" render={<Link href={`/build/${stepId}`} />}>
+        <Button variant="ghost" size="sm" render={<Link href={`/dashboard/build/${stepId}`} />}>
           <PencilLine data-icon="inline-start" />
           Edit
         </Button>
@@ -89,7 +89,7 @@ export function ReviewStep({ onBack }: { onBack: () => void }) {
       const issue = parsed.error.issues[0];
       const step = pathToStep(issue.path as Array<string | number>);
       toast.error(issue.message || "Please fix a required field before analyzing.");
-      router.push(`/build/${step}`);
+      router.push(`/dashboard/build/${step}`);
       return;
     }
 

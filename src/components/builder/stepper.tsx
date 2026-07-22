@@ -18,7 +18,7 @@ export function Stepper({ current }: { current: BuildStepId }) {
           return (
             <li key={step.id} className="flex items-center gap-1 sm:gap-2">
               <Link
-                href={`/build/${step.id}`}
+                href={`/dashboard/build/${step.id}`}
                 className="group flex flex-col items-center gap-1.5"
                 aria-current={isCurrent ? "step" : undefined}
               >

@@ -36,7 +36,7 @@ import {
   spliceOptimizedResume,
 } from "@/lib/ai/optimize/splice";
 
-const PROMPT_VERSION = "v1";
+const PROMPT_VERSION = "v2";
 
 /** Best-effort normalization so loosely-formatted LLM output can satisfy `z.string().url()`. */
 function normalizeUrl(url: string | undefined): string | undefined {

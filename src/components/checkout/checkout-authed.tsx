@@ -50,7 +50,7 @@ export function CheckoutAuthed({
   const [busyTier, setBusyTier] = useState<Tier | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const checkoutUrl = `/checkout?analysisId=${analysisId}${
+  const checkoutUrl = `/dashboard/checkout?analysisId=${analysisId}${
     offerIntro ? "&offer=intro" : ""
   }`;
 
@@ -95,7 +95,7 @@ export function CheckoutAuthed({
         handler: () => {
           // Webhook confirms payment; the success page then collects the
           // follow-up answers and triggers generation.
-          router.push(`/checkout/success?orderId=${order.orderId}`);
+          router.push(`/dashboard/checkout/success?orderId=${order.orderId}`);
         },
         modal: { ondismiss: () => setBusyTier(null) },
       });
@@ -116,7 +116,7 @@ export function CheckoutAuthed({
         <p className="mt-2 text-sm text-muted-foreground">
           Analyze a resume first, then come back to optimize it.
         </p>
-        <Button variant="pill" className="mt-6" render={<Link href="/analyze" />}>
+        <Button variant="pill" className="mt-6" render={<Link href="/dashboard/analyze" />}>
           Analyze a resume
         </Button>
       </BrutalCard>

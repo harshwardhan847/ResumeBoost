@@ -38,7 +38,7 @@ function PricingSection({ showHeading = true }: { showHeading?: boolean }) {
             3 full resume analyses a day with a free account.
           </p>
         </div>
-        <Button variant="pill" render={<Link href="/analyze" />}>
+        <Button variant="pill" render={<Link href="/dashboard/analyze" />}>
           <Sparkles className="size-4" />
           Analyze for free
         </Button>
@@ -86,7 +86,7 @@ function PricingSection({ showHeading = true }: { showHeading?: boolean }) {
               <Button
                 variant={popular ? "pill" : "pill-outline"}
                 className="mt-7 w-full"
-                render={<Link href={`/analyze?tier=${tierId}`} />}
+                render={<Link href="/dashboard/generate" />}
               >
                 Get started
               </Button>

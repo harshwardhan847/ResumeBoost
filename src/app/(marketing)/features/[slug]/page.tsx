@@ -88,11 +88,7 @@ export default async function FeaturePage({
         </h1>
         <p className="mt-4 text-lg text-muted-foreground">{feature.tagline}</p>
         <div className="mt-7">
-          <FeatureCta
-            anonHref={feature.ctaHref}
-            authedHref={feature.dashboardPath}
-            label={feature.ctaLabel}
-          />
+          <FeatureCta href={feature.dashboardPath} label={feature.ctaLabel} />
         </div>
       </header>
 
@@ -150,11 +146,7 @@ export default async function FeaturePage({
         <h2 className="text-2xl font-bold tracking-tight">
           Ready to <UnderlineHighlight>boost your resume?</UnderlineHighlight>
         </h2>
-        <FeatureCta
-          anonHref={feature.ctaHref}
-          authedHref={feature.dashboardPath}
-          label={feature.ctaLabel}
-        />
+        <FeatureCta href={feature.dashboardPath} label={feature.ctaLabel} />
       </BrutalCard>
 
       {/* Interlinks */}

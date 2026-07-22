@@ -40,7 +40,7 @@ function BuyAnalysisInner() {
 
   async function handleBuy() {
     if (!isSignedIn) {
-      openSignIn({ forceRedirectUrl: pathname ?? "/analyze/upload" });
+      openSignIn({ forceRedirectUrl: pathname ?? "/dashboard/analyze" });
       return;
     }
     setError(null);
