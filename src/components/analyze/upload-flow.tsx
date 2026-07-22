@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useMutation, useAction } from "convex/react";
-import { Target } from "lucide-react";
+import { useMutation, useAction, useQuery } from "convex/react";
+import { Target, Ticket } from "lucide-react";
 
 import { api } from "@convex/_generated/api";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +17,7 @@ import {
   type ResumeFileType,
 } from "@/components/upload/resume-dropzone";
 import { FreeQuotaBadge } from "@/components/analysis/free-quota-badge";
+import { BuyAnalysisButton } from "@/components/analyze/buy-analysis-button";
 import { useAnonId } from "@/hooks/use-anon-id";
 import { useFreeQuota } from "@/hooks/use-free-quota";
 
@@ -27,12 +28,16 @@ import { useFreeQuota } from "@/hooks/use-free-quota";
  */
 export function UploadAnalyzeFlow({
   showHeader = true,
+  reportBase = "/analyze",
 }: {
   showHeader?: boolean;
+  /** Base path the report lives under — dashboard passes "/dashboard/analysis". */
+  reportBase?: string;
 }) {
   const router = useRouter();
   const anonId = useAnonId();
   const quota = useFreeQuota(anonId);
+  const credits = useQuery(api.credits.getMyAnalysisCredits, {});
 
   const generateUploadUrl = useMutation(api.uploads.generateUploadUrl);
   const saveUpload = useMutation(api.uploads.saveUpload);
@@ -43,7 +48,11 @@ export function UploadAnalyzeFlow({
   const [targetRole, setTargetRole] = useState("");
   const [jobDescription, setJobDescription] = useState("");
 
-  const outOfQuota = quota ? !quota.allowed : false;
+  const hasCredit = (credits ?? 0) > 0;
+  // Only truly blocked when the free allowance is spent AND no paid credit.
+  const outOfQuota = quota ? !quota.allowed && !hasCredit : false;
+  // Free spent but a paid credit will cover this run.
+  const usingCredit = quota ? !quota.allowed && hasCredit : false;
 
   async function handleFile(file: File, fileType: ResumeFileType) {
     if (!anonId) return;
@@ -73,7 +82,7 @@ export function UploadAnalyzeFlow({
         targetRole: targetRole.trim() || undefined,
         jobDescription: jobDescription.trim() || undefined,
       });
-      router.push(`/analyze/${analysisId}`);
+      router.push(`${reportBase}/${analysisId}`);
     } catch (err) {
       console.error(err);
       setError(
@@ -118,12 +127,22 @@ export function UploadAnalyzeFlow({
               You&apos;ve used all 3 free analyses today
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Your free analyses reset tomorrow. In the meantime, you can still
-              optimize a resume you&apos;ve already analyzed.
+              Your free analyses reset tomorrow — or grab another one now for the
+              same price as a resume optimization.
             </p>
+            <div className="mt-5">
+              <BuyAnalysisButton />
+            </div>
           </BrutalCard>
         ) : (
           <>
+            {usingCredit && (
+              <div className="mb-6 flex items-center gap-2 rounded-xl border-2 border-foreground/15 bg-brand/10 px-4 py-2.5 text-sm font-medium">
+                <Ticket className="size-4 text-brand" />
+                Using a paid analysis credit
+                {typeof credits === "number" ? ` · ${credits} left` : ""}
+              </div>
+            )}
             <BrutalCard className="mb-6 p-5 sm:p-6">
               <div className="flex items-center gap-2">
                 <Target className="size-4 text-brand" />

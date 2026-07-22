@@ -13,6 +13,7 @@ import type * as actions_optimizePipeline from "../actions/optimizePipeline.js";
 import type * as actions_razorpay from "../actions/razorpay.js";
 import type * as analyses from "../analyses.js";
 import type * as anonymous from "../anonymous.js";
+import type * as credits from "../credits.js";
 import type * as generatedContent from "../generatedContent.js";
 import type * as http from "../http.js";
 import type * as orders from "../orders.js";
@@ -32,6 +33,7 @@ declare const fullApi: ApiFromModules<{
   "actions/razorpay": typeof actions_razorpay;
   analyses: typeof analyses;
   anonymous: typeof anonymous;
+  credits: typeof credits;
   generatedContent: typeof generatedContent;
   http: typeof http;
   orders: typeof orders;

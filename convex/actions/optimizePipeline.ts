@@ -23,6 +23,11 @@ export const run = internalAction({
       orderId,
     });
     if (!order) throw new Error("Order not found");
+    // Only optimization orders reach the pipeline; extra_analysis credit
+    // purchases have no resume and never start generation.
+    if (!order.parsedResumeId) {
+      throw new Error("Order has no resume to optimize");
+    }
 
     const parsed = await ctx.runQuery(internal.resumes.getParsedResumeInternal, {
       id: order.parsedResumeId,

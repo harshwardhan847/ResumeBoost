@@ -17,7 +17,7 @@ export default function DashboardAnalyzePage() {
           score and report.
         </p>
         <div className="mt-8">
-          <UploadAnalyzeFlow showHeader={false} />
+          <UploadAnalyzeFlow showHeader={false} reportBase="/dashboard/analysis" />
         </div>
       </div>
     </RequireAuth>

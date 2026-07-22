@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useQuery } from "convex/react";
 import { format } from "date-fns";
-import { Clock, ExternalLink } from "lucide-react";
+import { Clock, ExternalLink, Sparkles } from "lucide-react";
 
 import { api } from "@convex/_generated/api";
 import { Badge } from "@/components/ui/badge";
@@ -82,15 +82,33 @@ export function HistoryAuthed() {
                     )}
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button
-                      variant="pill-outline"
-                      size="sm"
-                      disabled={analysis.status !== "complete"}
-                      render={<Link href={`/analyze/${analysis._id}`} />}
-                    >
-                      <ExternalLink className="size-3.5" />
-                      View
-                    </Button>
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        variant="pill-outline"
+                        size="sm"
+                        disabled={analysis.status !== "complete"}
+                        render={
+                          <Link href={`/dashboard/analysis/${analysis._id}`} />
+                        }
+                      >
+                        <ExternalLink className="size-3.5" />
+                        View
+                      </Button>
+                      {analysis.status === "complete" && (
+                        <Button
+                          variant="pill"
+                          size="sm"
+                          render={
+                            <Link
+                              href={`/checkout?analysisId=${analysis._id}`}
+                            />
+                          }
+                        >
+                          <Sparkles className="size-3.5" />
+                          Optimize
+                        </Button>
+                      )}
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}

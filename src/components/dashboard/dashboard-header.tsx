@@ -17,7 +17,7 @@ import { isClerkConfigured } from "@/components/providers/app-providers";
 export function DashboardHeader() {
   return (
     <header className="sticky top-0 z-40 border-b-2 border-foreground/10 bg-background/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="flex h-16 items-center justify-between px-4 sm:px-6 lg:px-10">
         <Link href="/dashboard" className="flex items-center gap-2">
           <span className="flex size-9 items-center justify-center rounded-xl border-2 border-foreground bg-brand">
             <Sparkles className="size-4 text-brand-foreground" strokeWidth={2.5} />

@@ -13,7 +13,12 @@
  * optimized resume as `resume` but at a promotional price, and is enforced
  * server-side to a user's first purchase only.
  */
-export type Tier = "intro" | "resume" | "resume_cover" | "career_pack";
+export type Tier =
+  | "intro"
+  | "resume"
+  | "resume_cover"
+  | "career_pack"
+  | "extra_analysis";
 
 /** Static metadata describing a purchasable tier. */
 export interface TierInfo {
@@ -80,7 +85,24 @@ export const TIERS: Record<Tier, TierInfo> = {
       "Skills optimization",
     ],
   },
+  // Bought when a user has used their 3 free daily analyses and wants another.
+  // Priced the same as a resume optimization. Grants one analysis credit that
+  // bypasses the daily free cap (see convex/credits.ts).
+  extra_analysis: {
+    id: "extra_analysis",
+    name: "Extra Analysis",
+    amountPaise: 4900,
+    description: "One more full resume analysis beyond your free daily limit.",
+    includes: [
+      "1 additional resume analysis",
+      "Full scored report",
+      "ATS + keyword breakdown",
+    ],
+  },
 };
+
+/** Price of one extra analysis (same as a resume optimization). */
+export const EXTRA_ANALYSIS_PAISE = TIERS.extra_analysis.amountPaise;
 
 /** Narrowing type guard for arbitrary strings coming from user input/requests. */
 export function isTier(x: string): x is Tier {

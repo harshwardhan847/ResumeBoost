@@ -1,28 +1,8 @@
 "use client";
 
 import { use } from "react";
-import Link from "next/link";
-import { useQuery } from "convex/react";
-import { AlertTriangle, Loader2 } from "lucide-react";
 
-import { api } from "@convex/_generated/api";
-import type { Id } from "@convex/_generated/dataModel";
-import { Badge } from "@/components/ui/badge";
-import { BrutalCard } from "@/components/ui/brutal-card";
-import { Button } from "@/components/ui/button";
-import { ScoreRing } from "@/components/analysis/score-ring";
-import { SectionBreakdownList } from "@/components/analysis/section-breakdown";
-import { SuggestionList } from "@/components/analysis/suggestion-list";
-import { IntroOfferBanner } from "@/components/analysis/intro-offer-banner";
-import { SCORE_LABELS, type AnalysisScores } from "@/lib/analysis-types";
-
-const SECONDARY_SCORES: (keyof AnalysisScores)[] = [
-  "ats",
-  "keywordMatch",
-  "formatting",
-  "grammar",
-  "readability",
-];
+import { AnalysisReport } from "@/components/analysis/analysis-report";
 
 export default function AnalysisReportPage({
   params,
@@ -30,149 +10,9 @@ export default function AnalysisReportPage({
   params: Promise<{ analysisId: string }>;
 }) {
   const { analysisId } = use(params);
-  const analysis = useQuery(api.analyses.getAnalysis, {
-    id: analysisId as Id<"analyses">,
-  });
-  // The intro offer is first-purchase-only, so once the user has any paid
-  // order the banner is no longer relevant to them. (Anonymous viewers get
-  // [] and still see it, which is correct.)
-  const orders = useQuery(api.orders.listOrdersForUser, {});
-  const hasUsedIntro = orders?.some((o) => o.status === "paid") ?? false;
-
-  if (analysis === undefined) {
-    return <CenteredState icon="spin" title="Loading your report…" />;
-  }
-  if (analysis === null) {
-    return (
-      <CenteredState
-        icon="alert"
-        title="Report not found"
-        subtitle="This analysis may have expired or belongs to another session."
-      />
-    );
-  }
-  if (analysis.status === "pending") {
-    return (
-      <CenteredState
-        icon="spin"
-        title="Scoring your resume…"
-        subtitle="Parsing, checking ATS compatibility, and writing suggestions."
-      />
-    );
-  }
-  if (analysis.status === "error" || !analysis.scores) {
-    return (
-      <CenteredState
-        icon="alert"
-        title="Something went wrong"
-        subtitle={analysis.error ?? "We couldn't finish this analysis. Please try again."}
-      />
-    );
-  }
-
-  const scores = analysis.scores;
-
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-      <div>
-        <Badge variant="eyebrow">YOUR ANALYSIS</Badge>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-          Here&apos;s where you stand
-        </h1>
-      </div>
-
-      {!hasUsedIntro && (
-        <div className="mt-8">
-          <IntroOfferBanner analysisId={analysisId} />
-        </div>
-      )}
-
-      <div className="mt-10 grid items-center gap-6 lg:grid-cols-[auto_1fr]">
-        <BrutalCard highlighted className="flex justify-center p-8">
-          <ScoreRing score={scores.interview} label={SCORE_LABELS.interview} size={160} />
-        </BrutalCard>
-        <BrutalCard className="grid grid-cols-1 gap-x-8 gap-y-5 p-6 sm:grid-cols-2">
-          {SECONDARY_SCORES.map((key) => (
-            <MiniScore key={key} label={SCORE_LABELS[key]} value={scores[key]} />
-          ))}
-        </BrutalCard>
-      </div>
-
-      {analysis.sectionBreakdown &&
-        Object.keys(analysis.sectionBreakdown).length > 0 && (
-          <section className="mt-14">
-            <h2 className="text-2xl font-bold tracking-tight">
-              Section-by-section
-            </h2>
-            <div className="mt-5">
-              <SectionBreakdownList breakdown={analysis.sectionBreakdown} />
-            </div>
-          </section>
-        )}
-
-      <section className="mt-14">
-        <h2 className="text-2xl font-bold tracking-tight">
-          What to fix
-        </h2>
-        <div className="mt-5">
-          <SuggestionList suggestions={analysis.suggestions ?? []} />
-        </div>
-      </section>
-
-
-      <BrutalCard highlighted className="mt-14 flex flex-col items-center gap-4 p-8 text-center sm:flex-row sm:justify-between sm:text-left">
-        <div>
-          <h3 className="text-xl font-bold tracking-tight">
-            Want these fixes applied for you?
-          </h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Get an optimized, ATS-safe resume (PDF + DOCX) — plus an optional
-            cover letter and LinkedIn content.
-          </p>
-        </div>
-        <Button variant="pill" size="lg" render={<Link href={`/checkout?analysisId=${analysisId}`} />}>
-          See optimization plans
-        </Button>
-      </BrutalCard>
-    </div>
-  );
-}
-
-function MiniScore({ label, value }: { label: string; value: number }) {
-  return (
-    <div>
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-medium">{label}</span>
-        <span className="text-sm font-bold">{value}</span>
-      </div>
-      <div className="mt-1.5 h-2 w-full rounded-full bg-muted">
-        <div
-          className="h-2 rounded-full bg-brand"
-          style={{ width: `${Math.max(0, Math.min(100, value))}%` }}
-        />
-      </div>
-    </div>
-  );
-}
-
-function CenteredState({
-  icon,
-  title,
-  subtitle,
-}: {
-  icon: "spin" | "alert";
-  title: string;
-  subtitle?: string;
-}) {
-  return (
-    <div className="mx-auto flex max-w-md flex-col items-center px-4 py-28 text-center">
-      {icon === "spin" ? (
-        <Loader2 className="size-9 animate-spin text-brand" />
-      ) : (
-        <AlertTriangle className="size-9 text-[#e5573f]" />
-      )}
-      <h1 className="mt-4 text-2xl font-bold tracking-tight">{title}</h1>
-      {subtitle && <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>}
+    <div className="px-4 py-12 sm:px-6 lg:px-8">
+      <AnalysisReport analysisId={analysisId} />
     </div>
   );
 }

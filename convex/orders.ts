@@ -11,7 +11,8 @@ const tierValidator = v.union(
   v.literal("intro"),
   v.literal("resume"),
   v.literal("resume_cover"),
-  v.literal("career_pack")
+  v.literal("career_pack"),
+  v.literal("extra_analysis")
 );
 
 /** Records a freshly-created Razorpay order. Called from the razorpay action
@@ -19,7 +20,7 @@ const tierValidator = v.union(
 export const recordCreatedOrder = internalMutation({
   args: {
     userId: v.string(),
-    parsedResumeId: v.id("parsedResumes"),
+    parsedResumeId: v.optional(v.id("parsedResumes")),
     analysisId: v.optional(v.id("analyses")),
     tier: tierValidator,
     amount: v.number(),
@@ -124,10 +125,32 @@ export const markPaid = internalMutation({
       razorpaySignature: args.razorpaySignature,
     });
 
-    // NOTE: generation is NOT started here anymore. After paying, the user
-    // answers the AI follow-up questions, then explicitly triggers generation
-    // via `startGeneration` (so their answers are folded in). See
-    // convex/actions/optimizePipeline.ts.
+    // An extra-analysis purchase just tops up the user's analysis credits —
+    // there's nothing to generate.
+    if (order.tier === "extra_analysis") {
+      const existing = await ctx.db
+        .query("analysisCredits")
+        .withIndex("by_userId", (q) => q.eq("userId", order.userId))
+        .unique();
+      if (existing) {
+        await ctx.db.patch(existing._id, {
+          remaining: existing.remaining + 1,
+          updatedAt: Date.now(),
+        });
+      } else {
+        await ctx.db.insert("analysisCredits", {
+          userId: order.userId,
+          remaining: 1,
+          updatedAt: Date.now(),
+        });
+      }
+      return { alreadyPaid: false };
+    }
+
+    // NOTE: for optimization orders, generation is NOT started here. After
+    // paying, the user answers the AI follow-up questions, then explicitly
+    // triggers generation via `startGeneration` (so their answers are folded
+    // in). See convex/actions/optimizePipeline.ts.
     return { alreadyPaid: false };
   },
 });

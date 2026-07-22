@@ -11,7 +11,7 @@ export default function DashboardLayout({
     <div className="flex min-h-full flex-1 flex-col bg-background">
       <DashboardHeader />
       <main className="flex-1">
-        <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[13rem_1fr] lg:py-10 lg:pl-8">
+        <div className="grid w-full gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[15rem_1fr] lg:gap-10 lg:px-10 lg:py-10">
           <aside className="lg:sticky lg:top-24 lg:self-start">
             <DashboardSidebar />
           </aside>

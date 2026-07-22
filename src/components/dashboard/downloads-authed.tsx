@@ -18,6 +18,8 @@ import { OrderDeliverables } from "@/components/dashboard/order-deliverables";
 
 export function DownloadsAuthed() {
   const orders = useQuery(api.orders.listOrdersForUser, {});
+  // Credit purchases aren't downloadable files — they live in Payments.
+  const fileOrders = orders?.filter((o) => o.tier !== "extra_analysis");
 
   return (
     <div>
@@ -38,7 +40,7 @@ export function DownloadsAuthed() {
           </div>
         )}
 
-        {orders && orders.length === 0 && (
+        {fileOrders && fileOrders.length === 0 && (
           <EmptyState
             icon={Download}
             title="No purchases yet"
@@ -47,9 +49,9 @@ export function DownloadsAuthed() {
           />
         )}
 
-        {orders &&
-          orders.length > 0 &&
-          orders.map((order) => (
+        {fileOrders &&
+          fileOrders.length > 0 &&
+          fileOrders.map((order) => (
             <BrutalCard key={order._id} className="p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>

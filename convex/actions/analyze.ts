@@ -47,7 +47,16 @@ export const startFromUpload = action({
     // Atomically check + consume the daily free allowance.
     const quota = await ctx.runMutation(api.anonymous.consumeQuota, { key });
     if (!quota.allowed) {
-      throw new Error("Daily free analysis limit reached");
+      // Free daily allowance spent — fall back to a paid analysis credit
+      // (signed-in users only; anonymous users must sign in to buy one).
+      const credit = ownerUserId
+        ? await ctx.runMutation(internal.credits.consumeAnalysisCredit, {
+            userId: ownerUserId,
+          })
+        : { allowed: false as const };
+      if (!credit.allowed) {
+        throw new Error("Daily free analysis limit reached");
+      }
     }
 
     const upload = await ctx.runQuery(api.uploads.getUpload, { uploadId });
@@ -155,7 +164,16 @@ export const startFromManual = action({
 
     const quota = await ctx.runMutation(api.anonymous.consumeQuota, { key });
     if (!quota.allowed) {
-      throw new Error("Daily free analysis limit reached");
+      // Free daily allowance spent — fall back to a paid analysis credit
+      // (signed-in users only; anonymous users must sign in to buy one).
+      const credit = ownerUserId
+        ? await ctx.runMutation(internal.credits.consumeAnalysisCredit, {
+            userId: ownerUserId,
+          })
+        : { allowed: false as const };
+      if (!credit.allowed) {
+        throw new Error("Daily free analysis limit reached");
+      }
     }
 
     const resumeWithTarget = targetRole

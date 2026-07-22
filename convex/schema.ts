@@ -18,6 +18,15 @@ export default defineSchema({
     count: v.number(),
   }).index("by_key_and_date", ["key", "date"]),
 
+  // Paid analysis credits (bought via the "extra_analysis" order tier). These
+  // bypass the daily free cap and are consumed one per analysis once the free
+  // allowance is spent. Keyed by Clerk userId — buying requires sign-in.
+  analysisCredits: defineTable({
+    userId: v.string(),
+    remaining: v.number(),
+    updatedAt: v.number(),
+  }).index("by_userId", ["userId"]),
+
   uploads: defineTable({
     anonId: v.optional(v.string()),
     userId: v.optional(v.string()),
@@ -116,13 +125,17 @@ export default defineSchema({
 
   orders: defineTable({
     userId: v.string(), // checkout is auth-gated — always present
-    parsedResumeId: v.id("parsedResumes"),
+    // Present for optimization orders; absent for an "extra_analysis" credit
+    // purchase (there's no resume to optimize — you're buying the ability to
+    // run another analysis).
+    parsedResumeId: v.optional(v.id("parsedResumes")),
     analysisId: v.optional(v.id("analyses")),
     tier: v.union(
       v.literal("intro"),
       v.literal("resume"),
       v.literal("resume_cover"),
-      v.literal("career_pack")
+      v.literal("career_pack"),
+      v.literal("extra_analysis")
     ),
     amount: v.number(), // paise, server-computed from lib/razorpay/pricing.ts
     razorpayOrderId: v.string(),

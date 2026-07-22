@@ -16,7 +16,8 @@ import { isTier, getAmountPaise } from "../../src/lib/razorpay/pricing";
 export const createOrder = action({
   args: {
     tier: v.string(),
-    parsedResumeId: v.id("parsedResumes"),
+    // Absent for an "extra_analysis" credit purchase.
+    parsedResumeId: v.optional(v.id("parsedResumes")),
     analysisId: v.optional(v.id("analyses")),
   },
   handler: async (
@@ -32,6 +33,12 @@ export const createOrder = action({
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new Error("You must be signed in to purchase.");
     if (!isTier(tier)) throw new Error(`Unknown tier: ${tier}`);
+
+    // Optimization tiers must reference a resume to optimize; only the
+    // credit-purchase tier may omit it.
+    if (tier !== "extra_analysis" && !parsedResumeId) {
+      throw new Error("A resume is required for this purchase.");
+    }
 
     // The `intro` price is a first-purchase-only promotion. Enforce it here so
     // the discounted amount can never be charged twice, regardless of the UI.

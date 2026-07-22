@@ -13,6 +13,7 @@ import {
   ExternalLink,
   FileUp,
   ArrowRight,
+  Ticket,
 } from "lucide-react";
 
 import { api } from "@convex/_generated/api";
@@ -30,8 +31,11 @@ export function OverviewAuthed() {
   const { user } = useUser();
   const analyses = useQuery(api.analyses.listMyAnalyses, {});
   const orders = useQuery(api.orders.listOrdersForUser, {});
+  const credits = useQuery(api.credits.getMyAnalysisCredits, {});
 
   const paidOrders = orders?.filter((o) => o.status === "paid") ?? [];
+  // Only optimization orders produce downloadable files.
+  const fileOrders = paidOrders.filter((o) => o.tier !== "extra_analysis");
   const loading = analyses === undefined || orders === undefined;
 
   const activity = loading
@@ -102,12 +106,18 @@ export function OverviewAuthed() {
         </Button>
       </BrutalCard>
 
-      <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatTile
           icon={FileText}
           label="Analyses run"
           value={analyses?.length}
-          hint="Free resume analyses you've run"
+          hint="Resume analyses you've run"
+        />
+        <StatTile
+          icon={Download}
+          label="Files available"
+          value={fileOrders.length}
+          hint="Paid orders with downloads unlocked"
         />
         <StatTile
           icon={CreditCard}
@@ -116,10 +126,10 @@ export function OverviewAuthed() {
           hint="Completed purchases"
         />
         <StatTile
-          icon={Download}
-          label="Files available"
-          value={paidOrders.length}
-          hint="Paid orders with downloads unlocked"
+          icon={Ticket}
+          label="Analysis credits"
+          value={credits}
+          hint="Extra analyses you've purchased"
         />
       </div>
 
@@ -176,7 +186,7 @@ export function OverviewAuthed() {
                     <Button
                       variant="pill-outline"
                       size="sm"
-                      render={<Link href={`/analyze/${item.id}`} />}
+                      render={<Link href={`/dashboard/analysis/${item.id}`} />}
                     >
                       <ExternalLink className="size-3.5" />
                       View report
