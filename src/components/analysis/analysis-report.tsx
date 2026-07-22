@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useQuery } from "convex/react";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle, Loader2, Sparkles } from "lucide-react";
 
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
@@ -75,11 +75,23 @@ export function AnalysisReport({ analysisId }: { analysisId: string }) {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <div>
-        <Badge variant="eyebrow">YOUR ANALYSIS</Badge>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-          Here&apos;s where you stand
-        </h1>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <Badge variant="eyebrow">YOUR ANALYSIS</Badge>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+            Here&apos;s where you stand
+          </h1>
+        </div>
+        <Button
+          variant="pill"
+          className="shrink-0"
+          render={
+            <Link href={`/dashboard/checkout?analysisId=${analysisId}`} />
+          }
+        >
+          <Sparkles className="size-4" />
+          Generate a better resume
+        </Button>
       </div>
 
       {!hasUsedIntro && (
