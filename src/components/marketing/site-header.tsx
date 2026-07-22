@@ -4,7 +4,7 @@ import { Sparkles } from "lucide-react";
 import { HeaderAuth } from "@/components/marketing/header-auth";
 
 const NAV_LINKS = [
-  { href: "/#features", label: "Features" },
+  { href: "/features", label: "Features" },
   { href: "/#how-it-works", label: "How it works" },
   { href: "/pricing", label: "Pricing" },
   { href: "/faq", label: "FAQ" },

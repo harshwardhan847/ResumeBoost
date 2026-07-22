@@ -1,5 +1,7 @@
 import { z } from "zod/v3";
 
+import { optionalText } from "./_shared";
+
 /**
  * Shape the LLM must return for `analyzeResume`. `id` on each suggestion is
  * assigned by the provider (fresh `crypto.randomUUID()`), never by the model.
@@ -52,7 +54,7 @@ export const AnalysisAISchema = z.object({
       category: z.string().min(1),
       severity: z.enum(["low", "medium", "high"]),
       message: z.string().min(1),
-      relatedSection: z.string().optional(),
+      relatedSection: optionalText,
     }),
   ),
 });

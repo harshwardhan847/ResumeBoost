@@ -6,6 +6,7 @@ import { v } from "convex/values";
 
 import { getAIProvider } from "@/lib/ai/provider";
 import { fitResumeToPage, buildResumeDocx } from "@/lib/render";
+import { augmentResumeWithAnswers } from "@/lib/ai/optimize/augment";
 import type { Resume } from "@/lib/resume-schema/schema";
 
 /**
@@ -28,13 +29,36 @@ export const run = internalAction({
     });
     if (!parsed) throw new Error("Parsed resume not found");
 
-    const source = parsed.resumeJson as Resume;
+    // Pull the job-targeting context and the user's follow-up answers from the
+    // analysis this order was placed against, so generation is tailored to the
+    // role/JD and enriched with the real details the user supplied.
+    const analysis = order.analysisId
+      ? await ctx.runQuery(internal.analyses.getAnalysisInternal, {
+          id: order.analysisId,
+        })
+      : null;
+
+    const baseResume = parsed.resumeJson as Resume;
+    // Fold the user's answers in as new content BEFORE optimizing — they are
+    // the candidate's own facts, so the optimizer then polishes them and the
+    // fabrication guardrail (which diffs against this enriched resume) allows
+    // them. See src/lib/ai/optimize/augment.ts.
+    const source =
+      analysis?.followups && analysis.followupAnswers
+        ? augmentResumeWithAnswers(
+            baseResume,
+            analysis.followups,
+            analysis.followupAnswers
+          )
+        : baseResume;
+
     const ai = getAIProvider();
 
     // 1. Optimize (never fabricates — see src/lib/ai/optimize/splice.ts).
     const { resume: optimized, guardrail } = await ai.optimizeResume(source, {
       mode: source.meta.mode ?? "resume",
-      targetRole: source.meta.targetRole,
+      targetRole: analysis?.targetRole ?? source.meta.targetRole,
+      jobDescription: analysis?.jobDescription,
     });
 
     await ctx.runMutation(internal.generatedContent.saveOptimizedResume, {

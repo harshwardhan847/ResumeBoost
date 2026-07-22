@@ -1,11 +1,22 @@
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 
+import { FEATURES } from "@/lib/features";
+
 const FOOTER_LINKS: { title: string; links: { href: string; label: string }[] }[] = [
+  {
+    title: "Features",
+    links: [
+      { href: "/features", label: "All features" },
+      ...FEATURES.map((f) => ({
+        href: `/features/${f.slug}`,
+        label: f.name,
+      })),
+    ],
+  },
   {
     title: "Product",
     links: [
-      { href: "/#features", label: "Features" },
       { href: "/#how-it-works", label: "How it works" },
       { href: "/pricing", label: "Pricing" },
       { href: "/analyze", label: "Analyze for free" },

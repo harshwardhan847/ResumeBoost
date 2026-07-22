@@ -8,6 +8,7 @@ import { internal } from "./_generated/api";
 import { v } from "convex/values";
 
 const tierValidator = v.union(
+  v.literal("intro"),
   v.literal("resume"),
   v.literal("resume_cover"),
   v.literal("career_pack")
@@ -42,6 +43,23 @@ export const getOrder = query({
     // Only the owner may read their order.
     if (!identity || identity.subject !== order.userId) return null;
     return order;
+  },
+});
+
+/**
+ * Whether a user has ever completed a purchase. Used to gate the first-time
+ * `intro` offer server-side so it can't be redeemed twice (see
+ * actions/razorpay.createOrder).
+ */
+export const userHasPaidOrder = internalQuery({
+  args: { userId: v.string() },
+  handler: async (ctx, { userId }) => {
+    const paid = await ctx.db
+      .query("orders")
+      .withIndex("by_userId", (q) => q.eq("userId", userId))
+      .filter((q) => q.eq(q.field("status"), "paid"))
+      .first();
+    return paid !== null;
   },
 });
 
@@ -106,13 +124,36 @@ export const markPaid = internalMutation({
       razorpaySignature: args.razorpaySignature,
     });
 
-    // Heavy AI + render work runs off the webhook request path.
-    await ctx.scheduler.runAfter(
-      0,
-      internal.actions.optimizePipeline.run,
-      { orderId: order._id }
-    );
-
+    // NOTE: generation is NOT started here anymore. After paying, the user
+    // answers the AI follow-up questions, then explicitly triggers generation
+    // via `startGeneration` (so their answers are folded in). See
+    // convex/actions/optimizePipeline.ts.
     return { alreadyPaid: false };
+  },
+});
+
+/**
+ * Kicks off the post-payment optimize pipeline for an order the caller owns.
+ * Called from the checkout-success / dashboard flow once the user has
+ * answered (or skipped) the AI follow-up questions. Idempotent via
+ * `generationStartedAt`, so a double-click or a re-visit can't double-run it.
+ */
+export const startGeneration = mutation({
+  args: { orderId: v.id("orders") },
+  handler: async (ctx, { orderId }) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new Error("Not authenticated");
+    const order = await ctx.db.get(orderId);
+    if (!order || order.userId !== identity.subject) {
+      throw new Error("Order not found");
+    }
+    if (order.status !== "paid") throw new Error("Order is not paid yet");
+    if (order.generationStartedAt) return { started: false as const };
+
+    await ctx.db.patch(orderId, { generationStartedAt: Date.now() });
+    await ctx.scheduler.runAfter(0, internal.actions.optimizePipeline.run, {
+      orderId,
+    });
+    return { started: true as const };
   },
 });

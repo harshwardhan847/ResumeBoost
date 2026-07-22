@@ -3,12 +3,14 @@ import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { FaqAccordion } from "@/components/marketing/faq-accordion";
 import { UnderlineHighlight } from "@/components/ui/underline-highlight";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "FAQ — ResumeBoost",
+export const metadata: Metadata = pageMetadata({
+  title: "FAQ — Free Resume Analysis & Optimization",
   description:
     "Answers about free analyses, pricing, file formats, and how ResumeBoost avoids fabricating your resume content.",
-};
+  path: "/faq",
+});
 
 export default function FaqPage() {
   return (

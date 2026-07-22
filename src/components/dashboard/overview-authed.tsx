@@ -11,6 +11,8 @@ import {
   Sparkles,
   Inbox,
   ExternalLink,
+  FileUp,
+  ArrowRight,
 } from "lucide-react";
 
 import { api } from "@convex/_generated/api";
@@ -68,6 +70,37 @@ export function OverviewAuthed() {
       <p className="mt-3 text-muted-foreground">
         Here&apos;s a snapshot of your analyses, purchases, and downloads.
       </p>
+
+      {/* Primary action, always first: make it obvious what to do next. */}
+      <BrutalCard
+        highlighted
+        className="mt-8 flex flex-col gap-5 bg-brand/10 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7"
+      >
+        <div className="flex items-start gap-4">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border-2 border-foreground bg-brand">
+            <FileUp className="size-6 text-brand-foreground" />
+          </span>
+          <div>
+            <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
+              Upload your resume &amp; analyze it
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Drop in a PDF or DOCX to get your interview score and see exactly
+              what to fix — free.
+            </p>
+          </div>
+        </div>
+        <Button
+          variant="pill"
+          size="xl"
+          className="shrink-0"
+          render={<Link href="/analyze/upload" />}
+        >
+          <FileUp className="size-4" />
+          Upload &amp; analyze
+          <ArrowRight className="size-4" />
+        </Button>
+      </BrutalCard>
 
       <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatTile

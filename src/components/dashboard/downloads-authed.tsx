@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useQuery } from "convex/react";
 import { format } from "date-fns";
-import { Download, Clock } from "lucide-react";
+import { Download, Clock, Sparkles } from "lucide-react";
 
 import { api } from "@convex/_generated/api";
 import { Badge } from "@/components/ui/badge";
@@ -64,7 +64,30 @@ export function DownloadsAuthed() {
 
               <div className="mt-4">
                 {order.status === "paid" ? (
-                  <OrderDeliverables orderId={order._id} />
+                  order.generationStartedAt ? (
+                    <OrderDeliverables orderId={order._id} />
+                  ) : (
+                    // Paid but the user hasn't answered the questions /
+                    // triggered generation yet — send them to finish.
+                    <div className="flex flex-col gap-3 rounded-xl border-2 border-dashed border-foreground/20 p-4 sm:flex-row sm:items-center sm:justify-between">
+                      <p className="text-sm text-muted-foreground">
+                        You&apos;ve paid — answer a couple of quick questions to
+                        generate your files.
+                      </p>
+                      <Button
+                        variant="pill"
+                        size="sm"
+                        render={
+                          <Link
+                            href={`/checkout/success?orderId=${order._id}`}
+                          />
+                        }
+                      >
+                        <Sparkles className="size-3.5" />
+                        Finish &amp; generate
+                      </Button>
+                    </div>
+                  )
                 ) : order.status === "created" ? (
                   <div className="flex items-center gap-2 rounded-xl border-2 border-dashed border-foreground/20 p-4 text-sm text-muted-foreground">
                     <Clock className="size-4" />

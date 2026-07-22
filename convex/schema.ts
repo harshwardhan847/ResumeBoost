@@ -53,6 +53,26 @@ export default defineSchema({
     parsedResumeId: v.id("parsedResumes"),
     anonId: v.optional(v.string()),
     userId: v.optional(v.string()),
+    // Optional job-targeting context captured at upload. When present, scoring
+    // is done against this role/JD and the paid generation tailors to it.
+    targetRole: v.optional(v.string()),
+    jobDescription: v.optional(v.string()),
+    // AI-generated questions about gaps in the resume (missing metrics, dates,
+    // skills). The user's answers are folded into the resume as real,
+    // user-provided content before the paid optimization runs.
+    followups: v.optional(
+      v.array(
+        v.object({
+          id: v.string(),
+          question: v.string(),
+          section: v.string(),
+          experienceId: v.optional(v.string()),
+        })
+      )
+    ),
+    followupAnswers: v.optional(
+      v.array(v.object({ id: v.string(), answer: v.string() }))
+    ),
     scores: v.optional(
       v.object({
         interview: v.number(),
@@ -99,6 +119,7 @@ export default defineSchema({
     parsedResumeId: v.id("parsedResumes"),
     analysisId: v.optional(v.id("analyses")),
     tier: v.union(
+      v.literal("intro"),
       v.literal("resume"),
       v.literal("resume_cover"),
       v.literal("career_pack")
@@ -115,6 +136,10 @@ export default defineSchema({
     ),
     createdAt: v.number(),
     paidAt: v.optional(v.number()),
+    // Set when generation is kicked off (after payment + follow-up answers).
+    // Generation no longer runs automatically on payment — the user answers
+    // the AI questions first, then triggers it. Doubles as an idempotency guard.
+    generationStartedAt: v.optional(v.number()),
   })
     .index("by_userId", ["userId"])
     .index("by_razorpayOrderId", ["razorpayOrderId"]),

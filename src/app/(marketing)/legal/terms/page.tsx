@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "Terms of Service — ResumeBoost",
-};
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Terms of Service",
+  description:
+    "The terms covering ResumeBoost's one-time paid plans and generated files.",
+  path: "/legal/terms",
+});
 
 export default function TermsPage() {
   return (

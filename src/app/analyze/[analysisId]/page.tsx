@@ -3,7 +3,7 @@
 import { use } from "react";
 import Link from "next/link";
 import { useQuery } from "convex/react";
-import { AlertTriangle, Loader2, Sparkles } from "lucide-react";
+import { AlertTriangle, Loader2 } from "lucide-react";
 
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { ScoreRing } from "@/components/analysis/score-ring";
 import { SectionBreakdownList } from "@/components/analysis/section-breakdown";
 import { SuggestionList } from "@/components/analysis/suggestion-list";
+import { IntroOfferBanner } from "@/components/analysis/intro-offer-banner";
 import { SCORE_LABELS, type AnalysisScores } from "@/lib/analysis-types";
 
 const SECONDARY_SCORES: (keyof AnalysisScores)[] = [
@@ -32,6 +33,11 @@ export default function AnalysisReportPage({
   const analysis = useQuery(api.analyses.getAnalysis, {
     id: analysisId as Id<"analyses">,
   });
+  // The intro offer is first-purchase-only, so once the user has any paid
+  // order the banner is no longer relevant to them. (Anonymous viewers get
+  // [] and still see it, which is correct.)
+  const orders = useQuery(api.orders.listOrdersForUser, {});
+  const hasUsedIntro = orders?.some((o) => o.status === "paid") ?? false;
 
   if (analysis === undefined) {
     return <CenteredState icon="spin" title="Loading your report…" />;
@@ -68,18 +74,18 @@ export default function AnalysisReportPage({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-        <div>
-          <Badge variant="eyebrow">YOUR ANALYSIS</Badge>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-            Here&apos;s where you stand
-          </h1>
-        </div>
-        <Button variant="pill" size="lg" render={<Link href={`/checkout?analysisId=${analysisId}`} />}>
-          <Sparkles className="size-4" />
-          Optimize this resume
-        </Button>
+      <div>
+        <Badge variant="eyebrow">YOUR ANALYSIS</Badge>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+          Here&apos;s where you stand
+        </h1>
       </div>
+
+      {!hasUsedIntro && (
+        <div className="mt-8">
+          <IntroOfferBanner analysisId={analysisId} />
+        </div>
+      )}
 
       <div className="mt-10 grid items-center gap-6 lg:grid-cols-[auto_1fr]">
         <BrutalCard highlighted className="flex justify-center p-8">
@@ -112,6 +118,7 @@ export default function AnalysisReportPage({
           <SuggestionList suggestions={analysis.suggestions ?? []} />
         </div>
       </section>
+
 
       <BrutalCard highlighted className="mt-14 flex flex-col items-center gap-4 p-8 text-center sm:flex-row sm:justify-between sm:text-left">
         <div>

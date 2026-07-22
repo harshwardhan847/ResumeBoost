@@ -9,6 +9,7 @@ import type { Id } from "@convex/_generated/dataModel";
 import { Badge } from "@/components/ui/badge";
 import { BrutalCard } from "@/components/ui/brutal-card";
 import { Button } from "@/components/ui/button";
+import { GenerateStep } from "@/components/checkout/generate-step";
 
 const ASSET_LABELS: Record<string, { label: string; icon: typeof FileText }> = {
   resume_pdf: { label: "Resume (PDF)", icon: FileText },
@@ -24,6 +25,12 @@ export function DeliverablesView({ orderId }: { orderId: string }) {
   const deliverables = useQuery(api.generatedContent.getOrderDeliverables, {
     orderId: orderId as Id<"orders">,
   });
+  // The analysis carries the AI follow-up questions the user answers before
+  // generation. Only queried once we know the order's analysisId.
+  const analysis = useQuery(
+    api.analyses.getAnalysis,
+    order?.analysisId ? { id: order.analysisId } : "skip"
+  );
 
   if (order === undefined) {
     return <Status icon="spin" title="Loading your order…" />;
@@ -49,6 +56,23 @@ export function DeliverablesView({ orderId }: { orderId: string }) {
 
   const assets = deliverables?.assets ?? [];
   const ready = assets.length > 0;
+
+  // Paid, but generation hasn't been kicked off yet → the user answers the AI
+  // questions and triggers it. (Once started, `generationStartedAt` is set and
+  // we fall through to the "Generating…" state below.)
+  if (!ready && !order.generationStartedAt) {
+    if (order.analysisId && analysis === undefined) {
+      return <Status icon="spin" title="Loading…" />;
+    }
+    return (
+      <GenerateStep
+        orderId={orderId}
+        analysisId={order.analysisId ?? null}
+        followups={analysis?.followups ?? []}
+        initialAnswers={analysis?.followupAnswers ?? []}
+      />
+    );
+  }
 
   if (!ready) {
     return (

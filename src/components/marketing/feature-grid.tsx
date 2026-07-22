@@ -1,61 +1,11 @@
-import {
-  FileCheck2,
-  Gauge,
-  IdCard,
-  Mail,
-  ShieldCheck,
-  SpellCheck2,
-} from "lucide-react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
+import { FEATURES } from "@/lib/features";
 import { Badge } from "@/components/ui/badge";
 import { BrutalCard } from "@/components/ui/brutal-card";
 import { IconTile } from "@/components/ui/icon-tile";
 import { UnderlineHighlight } from "@/components/ui/underline-highlight";
-
-const FEATURES = [
-  {
-    icon: Gauge,
-    title: "Full analysis report",
-    description:
-      "Interview score, ATS compatibility, keyword match, formatting, grammar, and readability — each with a written reason, not just a number.",
-    highlighted: true,
-  },
-  {
-    icon: FileCheck2,
-    title: "ATS-safe resume optimization",
-    description:
-      "Better wording, stronger action verbs, tighter bullet points, and section ordering rebuilt so applicant tracking systems can actually parse it.",
-    highlighted: false,
-  },
-  {
-    icon: SpellCheck2,
-    title: "Grammar & readability fixes",
-    description:
-      "Weak phrasing, generic project descriptions, and missing measurable achievements get flagged with specific, actionable fixes.",
-    highlighted: false,
-  },
-  {
-    icon: Mail,
-    title: "Cover letter generation",
-    description:
-      "A personalized cover letter built from your resume, the role you're targeting, and the job description — in your voice, not a template.",
-    highlighted: false,
-  },
-  {
-    icon: IdCard,
-    title: "LinkedIn profile optimization",
-    description:
-      "A rewritten headline, About section, skills list, and professional summary generated straight from your optimized resume.",
-    highlighted: false,
-  },
-  {
-    icon: ShieldCheck,
-    title: "Never fabricates your story",
-    description:
-      "Optimization only rewords and reorders real content — it can never invent an employer, skill, date, or achievement you didn't have.",
-    highlighted: false,
-  },
-];
 
 function FeatureGrid() {
   return (
@@ -67,26 +17,32 @@ function FeatureGrid() {
           <UnderlineHighlight>&ldquo;interview.&rdquo;</UnderlineHighlight>
         </h2>
         <p className="mt-4 text-lg text-muted-foreground">
-          The full pipeline — analysis, optimization, cover letter, LinkedIn
-          content — in one place, priced per use.
+          The full pipeline — analysis, ATS checking, optimization, cover
+          letter, LinkedIn content — each on its own page.
         </p>
       </div>
 
       <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {FEATURES.map((feature) => (
-          <BrutalCard
-            key={feature.title}
-            highlighted={feature.highlighted}
-            className="p-6"
+          <Link
+            key={feature.slug}
+            href={`/features/${feature.slug}`}
+            className="group"
           >
-            <IconTile icon={feature.icon} />
-            <h3 className="mt-4 text-lg font-bold tracking-tight">
-              {feature.title}
-            </h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {feature.description}
-            </p>
-          </BrutalCard>
+            <BrutalCard className="flex h-full flex-col p-6 transition-transform group-hover:-translate-y-1">
+              <IconTile icon={feature.icon} />
+              <h3 className="mt-4 text-lg font-bold tracking-tight">
+                {feature.name}
+              </h3>
+              <p className="mt-2 flex-1 text-sm text-muted-foreground">
+                {feature.tagline}
+              </p>
+              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
+                Learn more
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </BrutalCard>
+          </Link>
         ))}
       </div>
     </section>

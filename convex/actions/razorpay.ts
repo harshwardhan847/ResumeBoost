@@ -33,6 +33,19 @@ export const createOrder = action({
     if (!identity) throw new Error("You must be signed in to purchase.");
     if (!isTier(tier)) throw new Error(`Unknown tier: ${tier}`);
 
+    // The `intro` price is a first-purchase-only promotion. Enforce it here so
+    // the discounted amount can never be charged twice, regardless of the UI.
+    if (tier === "intro") {
+      const hasPaid = await ctx.runQuery(internal.orders.userHasPaidOrder, {
+        userId: identity.subject,
+      });
+      if (hasPaid) {
+        throw new Error(
+          "The first-time offer has already been used on this account."
+        );
+      }
+    }
+
     const receipt = `rb_${Date.now()}_${identity.subject.slice(-8)}`;
     const { razorpayOrderId, amount, keyId } = await createRazorpayOrder({
       tier,

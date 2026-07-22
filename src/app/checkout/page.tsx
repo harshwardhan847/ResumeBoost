@@ -8,7 +8,9 @@ import { AuthRequiredNotice } from "@/components/checkout/auth-required-notice";
 import { CheckoutAuthed } from "@/components/checkout/checkout-authed";
 
 function CheckoutInner() {
-  const analysisId = useSearchParams().get("analysisId");
+  const params = useSearchParams();
+  const analysisId = params.get("analysisId");
+  const offerIntro = params.get("offer") === "intro";
 
   if (!isClerkConfigured) {
     return (
@@ -17,7 +19,7 @@ function CheckoutInner() {
       </div>
     );
   }
-  return <CheckoutAuthed analysisId={analysisId} />;
+  return <CheckoutAuthed analysisId={analysisId} offerIntro={offerIntro} />;
 }
 
 export default function CheckoutPage() {

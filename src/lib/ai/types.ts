@@ -32,6 +32,25 @@ export interface AnalysisResult {
   }[];
 }
 
+export interface AnalyzeOptions {
+  targetRole?: string;
+  jobDescription?: string;
+}
+
+/** A single AI-generated gap-filling question shown after an analysis. */
+export interface FollowupQuestion {
+  id: string;
+  question: string;
+  /** Resume area the answer belongs to (see FOLLOWUP_SECTIONS). */
+  section: string;
+  /** When the question is about a specific role, the experience entry's id. */
+  experienceId?: string;
+}
+
+export interface FollowupResult {
+  questions: FollowupQuestion[];
+}
+
 export interface OptimizeOptions {
   mode: "resume" | "cv";
   targetRole?: string;
@@ -63,8 +82,14 @@ export interface AIProviderMeta {
 export interface AIProvider {
   /** Extract a structured Resume from raw (unstructured) extracted text. */
   parseResume(rawText: string): Promise<Resume>;
-  /** Score and critique an existing structured Resume. */
-  analyzeResume(resume: Resume): Promise<AnalysisResult>;
+  /** Score and critique an existing structured Resume, optionally vs a target role/JD. */
+  analyzeResume(resume: Resume, opts?: AnalyzeOptions): Promise<AnalysisResult>;
+  /** Generate gap-filling follow-up questions from a resume + its analysis. */
+  generateFollowups(
+    resume: Resume,
+    analysis: AnalysisResult,
+    opts?: AnalyzeOptions,
+  ): Promise<FollowupResult>;
   /** Rewrite a Resume's text content in place, never fabricating new facts. */
   optimizeResume(resume: Resume, opts: OptimizeOptions): Promise<OptimizedResumeResult>;
   /** Generate a tailored cover letter from a Resume. */

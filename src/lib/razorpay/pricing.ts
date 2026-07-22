@@ -7,8 +7,13 @@
  * raw amount.
  */
 
-/** The three one-time purchase tiers offered by ResumeBoost. */
-export type Tier = "resume" | "resume_cover" | "career_pack";
+/**
+ * The one-time purchase tiers offered by ResumeBoost. `intro` is the
+ * first-time-only limited offer (see INTRO_TIER) — it delivers the same
+ * optimized resume as `resume` but at a promotional price, and is enforced
+ * server-side to a user's first purchase only.
+ */
+export type Tier = "intro" | "resume" | "resume_cover" | "career_pack";
 
 /** Static metadata describing a purchasable tier. */
 export interface TierInfo {
@@ -26,6 +31,19 @@ export interface TierInfo {
  * truth for pricing — do not duplicate prices elsewhere.
  */
 export const TIERS: Record<Tier, TierInfo> = {
+  intro: {
+    id: "intro",
+    name: "First Resume Fix",
+    amountPaise: 2000,
+    description:
+      "Your first optimized, ATS-safe resume with every flagged issue fixed — first-time offer.",
+    includes: [
+      "Every flagged issue fixed",
+      "ATS-optimized resume",
+      "Downloadable PDF",
+      "Downloadable DOCX",
+    ],
+  },
   resume: {
     id: "resume",
     name: "Resume Optimization",
@@ -68,6 +86,23 @@ export const TIERS: Record<Tier, TierInfo> = {
 export function isTier(x: string): x is Tier {
   return Object.prototype.hasOwnProperty.call(TIERS, x);
 }
+
+/** The first-time-only promotional tier id. */
+export const INTRO_TIER: Tier = "intro";
+
+/**
+ * The "compare at" price the intro offer is discounted from — shown struck
+ * through in the UI. It's the standard `resume` tier price, so the saving is
+ * always accurate against what the user would otherwise pay.
+ */
+export const INTRO_COMPARE_AT_PAISE = TIERS.resume.amountPaise;
+
+/**
+ * How long the on-screen intro-offer countdown runs, in milliseconds. The
+ * clock is a client-side urgency window anchored per-analysis; when it lapses
+ * the UI falls back to standard pricing. Kept here so copy and logic agree.
+ */
+export const INTRO_OFFER_WINDOW_MS = 15 * 60 * 1000;
 
 /**
  * Returns the authoritative price (in paise) for a tier.

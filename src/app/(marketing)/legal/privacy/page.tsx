@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy — ResumeBoost",
-};
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Privacy Policy",
+  description:
+    "How ResumeBoost processes and protects the resume data you upload or enter.",
+  path: "/legal/privacy",
+});
 
 export default function PrivacyPage() {
   return (

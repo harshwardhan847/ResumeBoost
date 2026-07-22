@@ -1,10 +1,30 @@
 import type { Resume } from "@/lib/resume-schema/schema";
 
+export interface AnalyzeContext {
+  targetRole?: string;
+  jobDescription?: string;
+}
+
 /** Prompt builder for `AIProvider.analyzeResume`. */
-export function buildAnalyzeResumePrompt(resume: Resume): { system: string; user: string } {
+export function buildAnalyzeResumePrompt(
+  resume: Resume,
+  ctx: AnalyzeContext = {},
+): { system: string; user: string } {
+  const targeting =
+    ctx.targetRole || ctx.jobDescription
+      ? `\n\nThis resume is being targeted at a specific role. Score every
+dimension (especially interview, keywordMatch, and ats) RELATIVE TO THIS
+TARGET — how well the resume fits THIS role — and make suggestions that close
+the gap to it.${ctx.targetRole ? `\n- Target role: ${ctx.targetRole}` : ""}${
+          ctx.jobDescription
+            ? `\n- Target job description:\n${ctx.jobDescription}`
+            : ""
+        }`
+      : "";
+
   const system = `You are an expert resume reviewer, ATS (Applicant Tracking System) auditor,
 and interview coach. You score and critique resumes honestly and
-constructively.
+constructively.${targeting}
 
 Score each of these dimensions from 0-100 (integers only):
 - interview: likelihood this resume leads to an interview for a competitive role.

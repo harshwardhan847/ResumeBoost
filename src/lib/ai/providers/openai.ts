@@ -1,13 +1,15 @@
 import OpenAI from "openai";
 import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
-import { ZodError, type ZodType } from "zod/v3";
+import { ZodError, type ZodType, type ZodTypeDef } from "zod/v3";
 
 import { ResumeSchema, type Resume } from "@/lib/resume-schema/schema";
 import type {
   AIProvider,
   AIProviderMeta,
   AnalysisResult,
+  AnalyzeOptions,
   CoverLetterResult,
+  FollowupResult,
   LinkedInResult,
   OptimizeOptions,
   OptimizedResumeResult,
@@ -18,9 +20,11 @@ import { ParsedResumeAISchema, type ParsedResumeAI } from "@/lib/ai/schemas/pars
 import { OptimizeWritableAISchema } from "@/lib/ai/schemas/optimize";
 import { CoverLetterAISchema } from "@/lib/ai/schemas/coverLetter";
 import { LinkedInAISchema } from "@/lib/ai/schemas/linkedin";
+import { FollowupsAISchema } from "@/lib/ai/schemas/followups";
 import { toOpenAIJsonSchema } from "@/lib/ai/schemas/jsonSchema";
 
 import { buildAnalyzeResumePrompt } from "@/lib/ai/prompts/analysis";
+import { buildFollowupsPrompt } from "@/lib/ai/prompts/followups";
 import { buildParseResumePrompt } from "@/lib/ai/prompts/parse";
 import { buildOptimizeResumePrompt } from "@/lib/ai/prompts/optimize";
 import { buildCoverLetterPrompt } from "@/lib/ai/prompts/coverLetter";
@@ -74,7 +78,11 @@ export class OpenAIProvider implements AIProvider {
    */
   private async runStructured<T>(
     schemaName: string,
-    zodSchema: ZodType<T>,
+    // Decouple the schema's INPUT type from its output `T`: schemas that use a
+    // `.transform()` (e.g. `optionalText`, which maps null → undefined) have an
+    // input type that differs from their parsed output, and a bare
+    // `ZodType<T>` would collapse the two and bind `T` to the input shape.
+    zodSchema: ZodType<T, ZodTypeDef, unknown>,
     system: string,
     user: string,
   ): Promise<T> {
@@ -227,8 +235,8 @@ export class OpenAIProvider implements AIProvider {
     return ResumeSchema.parse(resume);
   }
 
-  async analyzeResume(resume: Resume): Promise<AnalysisResult> {
-    const { system, user } = buildAnalyzeResumePrompt(resume);
+  async analyzeResume(resume: Resume, opts: AnalyzeOptions = {}): Promise<AnalysisResult> {
+    const { system, user } = buildAnalyzeResumePrompt(resume, opts);
     const ai: AnalysisAI = await this.runStructured("resume_analysis", AnalysisAISchema, system, user);
 
     return {
@@ -240,6 +248,35 @@ export class OpenAIProvider implements AIProvider {
         severity: s.severity,
         message: s.message,
         relatedSection: s.relatedSection,
+      })),
+    };
+  }
+
+  async generateFollowups(
+    resume: Resume,
+    analysis: AnalysisResult,
+    opts: AnalyzeOptions = {},
+  ): Promise<FollowupResult> {
+    const { system, user } = buildFollowupsPrompt(resume, analysis, opts);
+    const ai = await this.runStructured(
+      "resume_followups",
+      FollowupsAISchema,
+      system,
+      user,
+    );
+
+    // Only accept experienceId references that actually exist on the resume.
+    const validExperienceIds = new Set(resume.experience.map((e) => e.id));
+
+    return {
+      questions: ai.questions.map((q) => ({
+        id: crypto.randomUUID(),
+        question: q.question,
+        section: q.section,
+        experienceId:
+          q.experienceId && validExperienceIds.has(q.experienceId)
+            ? q.experienceId
+            : undefined,
       })),
     };
   }

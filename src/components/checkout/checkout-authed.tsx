@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { SignInButton, useAuth, useUser } from "@clerk/nextjs";
+import { useAuth, useClerk, useUser } from "@clerk/nextjs";
 import { useAction, useQuery } from "convex/react";
-import { Loader2 } from "lucide-react";
+import { ArrowRight, Check, Loader2 } from "lucide-react";
 
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
@@ -14,30 +14,59 @@ import { BrutalCard } from "@/components/ui/brutal-card";
 import { Button } from "@/components/ui/button";
 import { UnderlineHighlight } from "@/components/ui/underline-highlight";
 import { TierPicker } from "@/components/checkout/tier-picker";
-import { TIERS, type Tier } from "@/lib/razorpay/pricing";
+import {
+  INTRO_COMPARE_AT_PAISE,
+  TIERS,
+  type Tier,
+} from "@/lib/razorpay/pricing";
 import {
   getRazorpay,
   loadRazorpayCheckout,
 } from "@/lib/razorpay/checkout-loader";
 
-export function CheckoutAuthed({ analysisId }: { analysisId: string | null }) {
+export function CheckoutAuthed({
+  analysisId,
+  offerIntro = false,
+}: {
+  analysisId: string | null;
+  offerIntro?: boolean;
+}) {
   const router = useRouter();
   const { isSignedIn } = useAuth();
+  const { openSignIn } = useClerk();
   const { user } = useUser();
   const analysis = useQuery(
     api.analyses.getAnalysis,
     analysisId ? { id: analysisId as Id<"analyses"> } : "skip"
   );
+  // The intro price is first-purchase-only (enforced server-side too). If the
+  // user has already paid for anything, drop them onto standard pricing.
+  const orders = useQuery(api.orders.listOrdersForUser, {});
+  const hasPaid = orders?.some((o) => o.status === "paid") ?? false;
+  const introEligible = offerIntro && !hasPaid;
+
   const createOrder = useAction(api.actions.razorpay.createOrder);
 
-  const [tier, setTier] = useState<Tier>("resume_cover");
-  const [busy, setBusy] = useState(false);
+  const [busyTier, setBusyTier] = useState<Tier | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function handlePay() {
-    if (!analysis) return;
+  const checkoutUrl = `/checkout?analysisId=${analysisId}${
+    offerIntro ? "&offer=intro" : ""
+  }`;
+
+  /** A card was clicked: gate on auth, then open payment for that tier. */
+  function handleChoose(tier: Tier) {
+    if (!isSignedIn) {
+      openSignIn({ forceRedirectUrl: checkoutUrl });
+      return;
+    }
+    void handlePay(tier);
+  }
+
+  async function handlePay(tier: Tier) {
+    if (!analysis || busyTier) return;
     setError(null);
-    setBusy(true);
+    setBusyTier(tier);
     try {
       const ok = await loadRazorpayCheckout();
       if (!ok) throw new Error("Could not load the payment window.");
@@ -64,11 +93,11 @@ export function CheckoutAuthed({ analysisId }: { analysisId: string | null }) {
         },
         theme: { color: "#f2a93b" },
         handler: () => {
-          // The webhook is the source of truth for unlocking downloads; the
-          // success page subscribes to the order status reactively.
+          // Webhook confirms payment; the success page then collects the
+          // follow-up answers and triggers generation.
           router.push(`/checkout/success?orderId=${order.orderId}`);
         },
-        modal: { ondismiss: () => setBusy(false) },
+        modal: { ondismiss: () => setBusyTier(null) },
       });
       rzp.open();
     } catch (err) {
@@ -76,7 +105,7 @@ export function CheckoutAuthed({ analysisId }: { analysisId: string | null }) {
       setError(
         err instanceof Error ? err.message : "Could not start checkout."
       );
-      setBusy(false);
+      setBusyTier(null);
     }
   }
 
@@ -94,51 +123,98 @@ export function CheckoutAuthed({ analysisId }: { analysisId: string | null }) {
     );
   }
 
+  const cardsDisabled = analysis === undefined;
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="text-center">
         <Badge variant="eyebrow">CHECKOUT</Badge>
         <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
-          Pick your{" "}
-          <UnderlineHighlight>optimization.</UnderlineHighlight>
+          {introEligible ? (
+            <>
+              Claim your <UnderlineHighlight>₹20 offer.</UnderlineHighlight>
+            </>
+          ) : (
+            <>
+              Pick your <UnderlineHighlight>optimization.</UnderlineHighlight>
+            </>
+          )}
         </h1>
         <p className="mt-4 text-lg text-muted-foreground">
-          One-time payment. Your files are generated right after — no
-          subscription.
+          One-time payment. Tap a plan to pay — you answer a couple of quick
+          questions right after, then we generate your files.
         </p>
       </div>
 
-      <div className="mt-10">
-        <TierPicker selected={tier} onSelect={setTier} />
+      {introEligible && (
+        <div className="mt-10">
+          <button
+            type="button"
+            onClick={() => handleChoose("intro")}
+            disabled={cardsDisabled || !!busyTier}
+            className="group block w-full text-left disabled:cursor-not-allowed"
+          >
+            <BrutalCard
+              highlighted
+              className="flex flex-col gap-5 bg-brand/10 p-6 transition-transform group-hover:-translate-y-1 sm:flex-row sm:items-center sm:justify-between sm:p-7"
+            >
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="brand">First-time offer</Badge>
+                  <span className="text-sm font-medium text-muted-foreground line-through">
+                    ₹{INTRO_COMPARE_AT_PAISE / 100}
+                  </span>
+                </div>
+                <p className="mt-2 text-2xl font-bold tracking-tight">
+                  {TIERS.intro.name} —{" "}
+                  <span className="text-brand">
+                    ₹{TIERS.intro.amountPaise / 100}
+                  </span>
+                </p>
+                <ul className="mt-3 space-y-1.5">
+                  {TIERS.intro.includes.map((item) => (
+                    <li key={item} className="flex items-center gap-2 text-sm">
+                      <Check className="size-4 shrink-0 text-success" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <span className="flex shrink-0 items-center justify-center gap-2 rounded-full border-2 border-foreground bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground">
+                {busyTier === "intro" ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <>
+                    Pay ₹{TIERS.intro.amountPaise / 100}
+                    <ArrowRight className="size-4" />
+                  </>
+                )}
+              </span>
+            </BrutalCard>
+          </button>
+
+          <p className="mt-8 text-center text-sm font-semibold tracking-wide text-muted-foreground uppercase">
+            Or get the full package
+          </p>
+        </div>
+      )}
+
+      <div className={introEligible ? "mt-5" : "mt-10"}>
+        <TierPicker
+          onChoose={handleChoose}
+          busyTier={busyTier}
+          disabled={cardsDisabled}
+        />
       </div>
 
-      <div className="mt-10 flex flex-col items-center gap-3">
-        {isSignedIn ? (
-          <Button
-            variant="pill"
-            size="xl"
-            onClick={handlePay}
-            disabled={busy || analysis === undefined}
-          >
-            {busy && <Loader2 className="size-4 animate-spin" />}
-            Pay ₹{TIERS[tier].amountPaise / 100} &amp; generate
-          </Button>
-        ) : (
-          <>
-            <SignInButton
-              mode="modal"
-              forceRedirectUrl={`/checkout?analysisId=${analysisId}`}
-            >
-              <Button variant="pill" size="xl">
-                Sign in to continue
-              </Button>
-            </SignInButton>
-            <p className="text-sm text-muted-foreground">
-              You only need an account to pay and download.
-            </p>
-          </>
+      <div className="mt-8 text-center">
+        {!isSignedIn && (
+          <p className="text-sm text-muted-foreground">
+            You only need an account to pay and download — tap a plan to sign in
+            and continue.
+          </p>
         )}
-        {error && <p className="text-sm text-[#e5573f]">{error}</p>}
+        {error && <p className="mt-2 text-sm text-[#e5573f]">{error}</p>}
       </div>
     </div>
   );

@@ -1,5 +1,17 @@
-import { internalMutation, mutation, query } from "./_generated/server";
+import {
+  internalMutation,
+  internalQuery,
+  mutation,
+  query,
+} from "./_generated/server";
 import { v } from "convex/values";
+
+const followupValidator = v.object({
+  id: v.string(),
+  question: v.string(),
+  section: v.string(),
+  experienceId: v.optional(v.string()),
+});
 
 const scoresValidator = v.object({
   interview: v.number(),
@@ -23,6 +35,8 @@ export const createPendingAnalysis = mutation({
     parsedResumeId: v.id("parsedResumes"),
     anonId: v.optional(v.string()),
     userId: v.optional(v.string()),
+    targetRole: v.optional(v.string()),
+    jobDescription: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     if (!args.anonId && !args.userId) {
@@ -32,6 +46,8 @@ export const createPendingAnalysis = mutation({
       parsedResumeId: args.parsedResumeId,
       anonId: args.anonId,
       userId: args.userId,
+      targetRole: args.targetRole,
+      jobDescription: args.jobDescription,
       status: "pending",
       createdAt: Date.now(),
     });
@@ -42,6 +58,35 @@ export const getAnalysis = query({
   args: { id: v.id("analyses") },
   handler: async (ctx, { id }) => {
     return await ctx.db.get(id);
+  },
+});
+
+/** Unscoped analysis read for the optimize pipeline (runs as the system). */
+export const getAnalysisInternal = internalQuery({
+  args: { id: v.id("analyses") },
+  handler: async (ctx, { id }) => {
+    return await ctx.db.get(id);
+  },
+});
+
+/**
+ * Saves the user's answers to the AI follow-up questions. Open by analysis id
+ * (matching getAnalysis) so the anonymous free-analysis flow can use it; the
+ * answers only ever enrich that one resume's paid generation.
+ */
+export const saveFollowupAnswers = mutation({
+  args: {
+    id: v.id("analyses"),
+    answers: v.array(v.object({ id: v.string(), answer: v.string() })),
+  },
+  handler: async (ctx, { id, answers }) => {
+    const analysis = await ctx.db.get(id);
+    if (!analysis) throw new Error("Analysis not found");
+    // Keep only non-empty answers, trimmed.
+    const cleaned = answers
+      .map((a) => ({ id: a.id, answer: a.answer.trim() }))
+      .filter((a) => a.answer.length > 0);
+    await ctx.db.patch(id, { followupAnswers: cleaned });
   },
 });
 
@@ -88,6 +133,7 @@ export const completeAnalysis = internalMutation({
     scores: scoresValidator,
     sectionBreakdown: v.any(),
     suggestions: v.array(suggestionValidator),
+    followups: v.optional(v.array(followupValidator)),
     aiProviderMeta: v.object({
       provider: v.string(),
       model: v.string(),
