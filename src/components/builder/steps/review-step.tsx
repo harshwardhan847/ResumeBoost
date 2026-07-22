@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useAction } from "convex/react";
+import { useAction, useQuery } from "convex/react";
 import { toast } from "sonner";
 import {
   Check,
@@ -20,8 +20,6 @@ import { StepShell } from "@/components/builder/step-shell";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { FreeQuotaBadge } from "@/components/analysis/free-quota-badge";
-import { useAnonId } from "@/hooks/use-anon-id";
-import { useFreeQuota } from "@/hooks/use-free-quota";
 import type { BuildStepId } from "@/components/builder/steps-config";
 
 function pathToStep(path: Array<string | number>): BuildStepId {
@@ -77,11 +75,11 @@ function ReviewSection({
 export function ReviewStep({ onBack }: { onBack: () => void }) {
   const router = useRouter();
   const { resume } = useBuilder();
-  const anonId = useAnonId();
-  const quota = useFreeQuota(anonId);
+  const quota = useQuery(api.anonymous.getMyQuotaStatus, {});
   const startFromManual = useAction(api.actions.analyze.startFromManual);
   const [pending, setPending] = React.useState(false);
 
+  // quota is null only if somehow not signed in (the builder is auth-gated).
   const outOfQuota = quota ? !quota.allowed : false;
   const missingContact = !resume.contact.fullName.trim() || !resume.contact.email.trim();
 
@@ -94,18 +92,13 @@ export function ReviewStep({ onBack }: { onBack: () => void }) {
       router.push(`/build/${step}`);
       return;
     }
-    if (!anonId) {
-      toast.error("Still setting up your session — try again in a moment.");
-      return;
-    }
 
     setPending(true);
     try {
       const { analysisId } = await startFromManual({
         resumeJson: parsed.data,
-        anonId,
       });
-      router.push(`/analyze/${analysisId}`);
+      router.push(`/dashboard/analysis/${analysisId}`);
     } catch (err) {
       console.error(err);
       const message =
@@ -298,7 +291,7 @@ export function ReviewStep({ onBack }: { onBack: () => void }) {
             variant="pill"
             size="xl"
             onClick={handleFinish}
-            disabled={missingContact || pending || outOfQuota || !anonId}
+            disabled={missingContact || pending || outOfQuota}
           >
             {pending ? (
               <>

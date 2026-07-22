@@ -64,7 +64,7 @@ export function CheckoutAuthed({
   }
 
   async function handlePay(tier: Tier) {
-    if (!analysis || busyTier) return;
+    if (!analysis || !analysis.parsedResumeId || busyTier) return;
     setError(null);
     setBusyTier(tier);
     try {
@@ -123,7 +123,9 @@ export function CheckoutAuthed({
     );
   }
 
-  const cardsDisabled = analysis === undefined;
+  // Can't optimize until the analysis has finished parsing the resume.
+  const processing = analysis !== undefined && !analysis?.parsedResumeId;
+  const cardsDisabled = analysis === undefined || processing;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
@@ -208,6 +210,12 @@ export function CheckoutAuthed({
       </div>
 
       <div className="mt-8 text-center">
+        {processing && (
+          <p className="mb-2 text-sm text-muted-foreground">
+            Your analysis is still processing — this unlocks as soon as it
+            finishes.
+          </p>
+        )}
         {!isSignedIn && (
           <p className="text-sm text-muted-foreground">
             You only need an account to pay and download — tap a plan to sign in

@@ -34,7 +34,7 @@ export default function AnalyzeChoicePage() {
           </h2>
           <p className="mt-2 flex-1 text-sm text-muted-foreground">
             Drop in a PDF or DOCX. We&apos;ll parse it, score it, and show you
-            exactly what to fix — no account needed.
+            exactly what to fix — free with your account.
           </p>
           <Button variant="pill" className="mt-6" render={<Link href="/analyze/upload" />}>
             Upload &amp; analyze

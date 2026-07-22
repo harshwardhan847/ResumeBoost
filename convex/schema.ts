@@ -59,7 +59,10 @@ export default defineSchema({
     .index("by_uploadId", ["uploadId"]),
 
   analyses: defineTable({
-    parsedResumeId: v.id("parsedResumes"),
+    // Optional: a pending analysis is created immediately (so the UI can show
+    // a processing state) and the parsed resume is attached once parsing
+    // finishes in the background pipeline (see actions/analyze.ts).
+    parsedResumeId: v.optional(v.id("parsedResumes")),
     anonId: v.optional(v.string()),
     userId: v.optional(v.string()),
     // Optional job-targeting context captured at upload. When present, scoring

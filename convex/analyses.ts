@@ -32,25 +32,30 @@ const suggestionValidator = v.object({
 
 export const createPendingAnalysis = mutation({
   args: {
-    parsedResumeId: v.id("parsedResumes"),
-    anonId: v.optional(v.string()),
-    userId: v.optional(v.string()),
+    userId: v.string(),
     targetRole: v.optional(v.string()),
     jobDescription: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    if (!args.anonId && !args.userId) {
-      throw new Error("createPendingAnalysis requires an anonId or userId");
-    }
+    // The parsed resume is attached later, once background parsing completes.
     return await ctx.db.insert("analyses", {
-      parsedResumeId: args.parsedResumeId,
-      anonId: args.anonId,
       userId: args.userId,
       targetRole: args.targetRole,
       jobDescription: args.jobDescription,
       status: "pending",
       createdAt: Date.now(),
     });
+  },
+});
+
+/** Attaches the parsed resume to a pending analysis after parsing finishes. */
+export const attachParsedResume = internalMutation({
+  args: {
+    id: v.id("analyses"),
+    parsedResumeId: v.id("parsedResumes"),
+  },
+  handler: async (ctx, { id, parsedResumeId }) => {
+    await ctx.db.patch(id, { parsedResumeId });
   },
 });
 

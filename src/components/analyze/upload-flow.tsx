@@ -19,7 +19,6 @@ import {
 import { FreeQuotaBadge } from "@/components/analysis/free-quota-badge";
 import { BuyAnalysisButton } from "@/components/analyze/buy-analysis-button";
 import { useAnonId } from "@/hooks/use-anon-id";
-import { useFreeQuota } from "@/hooks/use-free-quota";
 
 /**
  * The upload → analyze flow, shared by the public `/analyze/upload` page and
@@ -28,15 +27,20 @@ import { useFreeQuota } from "@/hooks/use-free-quota";
  */
 export function UploadAnalyzeFlow({
   showHeader = true,
-  reportBase = "/analyze",
+  reportBase = "/dashboard/analysis",
+  compactTitle = "Analyze a resume",
+  compactSubtitle = "Upload a PDF or DOCX to get a fresh score and report.",
 }: {
   showHeader?: boolean;
-  /** Base path the report lives under — dashboard passes "/dashboard/analysis". */
+  /** Base path the report lives under. Defaults to the in-dashboard report. */
   reportBase?: string;
+  /** Heading text used when `showHeader` is false (embedded in the dashboard). */
+  compactTitle?: string;
+  compactSubtitle?: string;
 }) {
   const router = useRouter();
   const anonId = useAnonId();
-  const quota = useFreeQuota(anonId);
+  const quota = useQuery(api.anonymous.getMyQuotaStatus, {});
   const credits = useQuery(api.credits.getMyAnalysisCredits, {});
 
   const generateUploadUrl = useMutation(api.uploads.generateUploadUrl);
@@ -109,11 +113,9 @@ export function UploadAnalyzeFlow({
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold tracking-tight">
-              Analyze a resume
-            </h2>
+            <h2 className="text-xl font-bold tracking-tight">{compactTitle}</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Upload a PDF or DOCX to get a fresh score and report.
+              {compactSubtitle}
             </p>
           </div>
           <FreeQuotaBadge />

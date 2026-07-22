@@ -14,11 +14,7 @@
  * server-side to a user's first purchase only.
  */
 export type Tier =
-  | "intro"
-  | "resume"
-  | "resume_cover"
-  | "career_pack"
-  | "extra_analysis";
+  "intro" | "resume" | "resume_cover" | "career_pack" | "extra_analysis";
 
 /** Static metadata describing a purchasable tier. */
 export interface TierInfo {
@@ -52,14 +48,14 @@ export const TIERS: Record<Tier, TierInfo> = {
   resume: {
     id: "resume",
     name: "Resume Optimization",
-    amountPaise: 4900,
+    amountPaise: 2900,
     description: "AI-optimized resume tailored to your target role.",
     includes: ["Optimized resume", "Downloadable PDF", "Downloadable DOCX"],
   },
   resume_cover: {
     id: "resume_cover",
     name: "Resume + Cover Letter",
-    amountPaise: 7900,
+    amountPaise: 3900,
     description:
       "AI-optimized resume plus a tailored cover letter for your application.",
     includes: [
@@ -72,7 +68,7 @@ export const TIERS: Record<Tier, TierInfo> = {
   career_pack: {
     id: "career_pack",
     name: "Career Pack",
-    amountPaise: 9900,
+    amountPaise: 5900,
     description:
       "The complete package: optimized resume, cover letter, and a full LinkedIn refresh.",
     includes: [
@@ -91,7 +87,7 @@ export const TIERS: Record<Tier, TierInfo> = {
   extra_analysis: {
     id: "extra_analysis",
     name: "Extra Analysis",
-    amountPaise: 4900,
+    amountPaise: 1000,
     description: "One more full resume analysis beyond your free daily limit.",
     includes: [
       "1 additional resume analysis",

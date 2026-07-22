@@ -15,7 +15,7 @@ const STAGES = [
     title: "Review your report",
     status: "manual" as const,
     description:
-      "See every score and suggestion for free, no login required. Decide whether it's worth paying to fix.",
+      "See every score and suggestion free with your account. Decide whether it's worth paying to fix.",
   },
   {
     step: "03",

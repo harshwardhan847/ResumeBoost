@@ -180,7 +180,7 @@ Resume generation is not included.
 
 Price:
 
-**₹49**
+**₹29**
 
 Includes:
 
@@ -194,7 +194,7 @@ Includes:
 
 Price:
 
-**₹79**
+**₹39**
 
 Includes:
 
@@ -209,7 +209,7 @@ Includes:
 
 Price:
 
-**₹99**
+**₹59**
 
 Includes:
 

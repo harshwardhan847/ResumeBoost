@@ -6,7 +6,7 @@ import { BrutalCard } from "@/components/ui/brutal-card";
 import { UnderlineHighlight } from "@/components/ui/underline-highlight";
 
 const TRUST_ITEMS = [
-  "No login for your first analysis",
+  "Free account — no card required",
   "3 free analyses every day",
   "Never fabricates your experience",
 ];
@@ -18,7 +18,7 @@ function Hero() {
         <div>
           <span className="inline-flex h-8 items-center gap-2 rounded-full border border-foreground/15 bg-card px-3 text-sm font-medium">
             <span className="size-2 rounded-full bg-success" />
-            Free analysis — no login required
+            Free to start — no card required
           </span>
 
           <h1 className="mt-6 text-5xl leading-[1.05] font-bold tracking-tight sm:text-6xl">

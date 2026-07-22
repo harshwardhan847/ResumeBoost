@@ -1,14 +1,18 @@
 "use client";
 
-import { useAnonId } from "@/hooks/use-anon-id";
-import { useFreeQuota } from "@/hooks/use-free-quota";
+import { useQuery } from "convex/react";
 
-/** Small live indicator of remaining free analyses for the current session. */
+import { api } from "@convex/_generated/api";
+
+/**
+ * Live indicator of the signed-in user's remaining free analyses today. Reads
+ * the quota under the Clerk userId — the same key analyses are consumed under
+ * — so it always reflects reality. Renders nothing until signed in / loaded.
+ */
 export function FreeQuotaBadge() {
-  const anonId = useAnonId();
-  const quota = useFreeQuota(anonId);
+  const quota = useQuery(api.anonymous.getMyQuotaStatus, {});
 
-  if (!quota) {
+  if (quota === undefined) {
     return (
       <span className="inline-flex h-8 items-center gap-2 rounded-full border border-foreground/15 bg-card px-3 text-sm text-muted-foreground">
         <span className="size-2 rounded-full bg-muted-foreground" />
@@ -16,6 +20,8 @@ export function FreeQuotaBadge() {
       </span>
     );
   }
+
+  if (quota === null) return null;
 
   const tone = quota.remaining > 0 ? "bg-success" : "bg-[#e5573f]";
   return (

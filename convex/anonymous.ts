@@ -10,6 +10,15 @@ import { todayInIST } from "../src/lib/date";
  * identity currently owns the usage history.
  */
 
+function quotaFor(count: number) {
+  return {
+    used: count,
+    limit: FREE_DAILY_ANALYSIS_LIMIT,
+    remaining: Math.max(FREE_DAILY_ANALYSIS_LIMIT - count, 0),
+    allowed: count < FREE_DAILY_ANALYSIS_LIMIT,
+  };
+}
+
 export const getQuotaStatus = query({
   args: { key: v.string() },
   handler: async (ctx, { key }) => {
@@ -18,14 +27,29 @@ export const getQuotaStatus = query({
       .query("dailyUsage")
       .withIndex("by_key_and_date", (q) => q.eq("key", key).eq("date", date))
       .unique();
+    return quotaFor(row?.count ?? 0);
+  },
+});
 
-    const used = row?.count ?? 0;
-    return {
-      used,
-      limit: FREE_DAILY_ANALYSIS_LIMIT,
-      remaining: Math.max(FREE_DAILY_ANALYSIS_LIMIT - used, 0),
-      allowed: used < FREE_DAILY_ANALYSIS_LIMIT,
-    };
+/**
+ * Today's free-analysis quota for the signed-in user. Analyses are consumed
+ * under the Clerk userId (see actions/analyze.ts), so the UI MUST read the
+ * quota under that same key — reading an anon key would always show a full
+ * allowance. Returns null when not signed in.
+ */
+export const getMyQuotaStatus = query({
+  args: {},
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) return null;
+    const date = todayInIST();
+    const row = await ctx.db
+      .query("dailyUsage")
+      .withIndex("by_key_and_date", (q) =>
+        q.eq("key", identity.subject).eq("date", date)
+      )
+      .unique();
+    return quotaFor(row?.count ?? 0);
   },
 });
 

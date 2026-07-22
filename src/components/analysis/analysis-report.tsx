@@ -53,8 +53,8 @@ export function AnalysisReport({ analysisId }: { analysisId: string }) {
     return (
       <CenteredState
         icon="spin"
-        title="Scoring your resume…"
-        subtitle="Parsing, checking ATS compatibility, and writing suggestions."
+        title="Analyzing your resume…"
+        subtitle="Parsing it, scoring ATS compatibility, and writing suggestions. This can take up to a minute — the page updates on its own, no need to refresh."
       />
     );
   }

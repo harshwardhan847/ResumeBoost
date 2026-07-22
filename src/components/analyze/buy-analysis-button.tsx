@@ -18,7 +18,7 @@ import {
 const PRICE = EXTRA_ANALYSIS_PAISE / 100;
 
 /**
- * Buy one extra analysis (₹49) once the free daily allowance is spent. On
+ * Buy one extra analysis (₹29) once the free daily allowance is spent. On
  * success the webhook grants a credit; the surrounding quota UI reacts and the
  * uploader reappears — so this component just needs to open payment.
  */

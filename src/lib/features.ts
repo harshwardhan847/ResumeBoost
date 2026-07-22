@@ -60,7 +60,7 @@ export const FEATURES: Feature[] = [
     ],
     h1: "Free AI resume analysis that tells you the truth",
     tagline:
-      "Upload a PDF or DOCX and get an honest, section-by-section breakdown of what's holding your resume back — no account needed.",
+      "Upload a PDF or DOCX and get an honest, section-by-section breakdown of what's holding your resume back — free with your account.",
     kind: "analyze",
     dashboardPath: "/dashboard/analyze",
     ctaHref: "/analyze/upload",
@@ -90,7 +90,7 @@ export const FEATURES: Feature[] = [
     faqs: [
       {
         q: "Is the resume analysis really free?",
-        a: "Yes. You get a full analysis for free — up to three resumes a day — with no account required.",
+        a: "Yes. Create a free account and you get a full analysis for free — up to three resumes a day.",
       },
       {
         q: "What file formats can I upload?",
