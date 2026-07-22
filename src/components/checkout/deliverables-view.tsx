@@ -1,0 +1,190 @@
+"use client";
+
+import Link from "next/link";
+import { useQuery } from "convex/react";
+import { Download, FileText, Loader2, IdCard as LinkedinIcon, Mail } from "lucide-react";
+
+import { api } from "@convex/_generated/api";
+import type { Id } from "@convex/_generated/dataModel";
+import { Badge } from "@/components/ui/badge";
+import { BrutalCard } from "@/components/ui/brutal-card";
+import { Button } from "@/components/ui/button";
+
+const ASSET_LABELS: Record<string, { label: string; icon: typeof FileText }> = {
+  resume_pdf: { label: "Resume (PDF)", icon: FileText },
+  resume_docx: { label: "Resume (DOCX)", icon: FileText },
+  cover_letter_pdf: { label: "Cover letter (PDF)", icon: Mail },
+  cover_letter_docx: { label: "Cover letter (DOCX)", icon: Mail },
+};
+
+export function DeliverablesView({ orderId }: { orderId: string }) {
+  const order = useQuery(api.orders.getOrder, {
+    id: orderId as Id<"orders">,
+  });
+  const deliverables = useQuery(api.generatedContent.getOrderDeliverables, {
+    orderId: orderId as Id<"orders">,
+  });
+
+  if (order === undefined) {
+    return <Status icon="spin" title="Loading your order…" />;
+  }
+  if (order === null) {
+    return (
+      <Status
+        icon="spin"
+        title="Confirming your payment…"
+        subtitle="This page updates automatically once payment is confirmed."
+      />
+    );
+  }
+  if (order.status !== "paid") {
+    return (
+      <Status
+        icon="spin"
+        title="Confirming your payment…"
+        subtitle="We're waiting for the payment confirmation. This updates on its own — no need to refresh."
+      />
+    );
+  }
+
+  const assets = deliverables?.assets ?? [];
+  const ready = assets.length > 0;
+
+  if (!ready) {
+    return (
+      <Status
+        icon="spin"
+        title="Generating your files…"
+        subtitle="Optimizing your resume, fitting it to one page, and rendering PDF + DOCX. This takes a moment."
+      />
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:px-8">
+      <div className="text-center">
+        <Badge variant="success">PAID</Badge>
+        <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+          Your files are ready
+        </h1>
+        <p className="mt-3 text-muted-foreground">
+          Download them below — you can always get them again from your dashboard.
+        </p>
+      </div>
+
+      <div className="mt-10 space-y-3">
+        {assets.map((asset) => {
+          const meta = ASSET_LABELS[asset.kind] ?? {
+            label: asset.kind,
+            icon: FileText,
+          };
+          const Icon = meta.icon;
+          return (
+            <BrutalCard
+              key={asset._id}
+              className="flex items-center justify-between p-4"
+            >
+              <span className="flex items-center gap-3">
+                <span className="flex size-9 items-center justify-center rounded-lg border-2 border-foreground bg-brand">
+                  <Icon className="size-4 text-brand-foreground" />
+                </span>
+                <span className="text-sm font-semibold">{meta.label}</span>
+              </span>
+              {asset.url && (
+                <Button
+                  variant="pill-outline"
+                  size="sm"
+                  render={<a href={asset.url} download />}
+                >
+                  <Download className="size-4" />
+                  Download
+                </Button>
+              )}
+            </BrutalCard>
+          );
+        })}
+      </div>
+
+      {deliverables?.coverLetter && (
+        <TextBlock
+          icon={Mail}
+          title="Cover letter"
+          body={deliverables.coverLetter.content}
+        />
+      )}
+
+      {deliverables?.linkedin && (
+        <div className="mt-8">
+          <h2 className="flex items-center gap-2 text-lg font-bold">
+            <LinkedinIcon className="size-5 text-brand" /> LinkedIn content
+          </h2>
+          <div className="mt-3 space-y-3">
+            <LinkedinField label="Headline" value={deliverables.linkedin.headline} />
+            <LinkedinField label="About" value={deliverables.linkedin.about} />
+            <LinkedinField
+              label="Skills"
+              value={deliverables.linkedin.skills.join(", ")}
+            />
+            <LinkedinField label="Summary" value={deliverables.linkedin.summary} />
+          </div>
+        </div>
+      )}
+
+      <div className="mt-10 text-center">
+        <Button variant="pill-outline" render={<Link href="/dashboard" />}>
+          Go to dashboard
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function TextBlock({
+  icon: Icon,
+  title,
+  body,
+}: {
+  icon: typeof Mail;
+  title: string;
+  body: string;
+}) {
+  return (
+    <div className="mt-8">
+      <h2 className="flex items-center gap-2 text-lg font-bold">
+        <Icon className="size-5 text-brand" /> {title}
+      </h2>
+      <BrutalCard className="mt-3 p-5">
+        <p className="text-sm whitespace-pre-wrap text-foreground/90">{body}</p>
+      </BrutalCard>
+    </div>
+  );
+}
+
+function LinkedinField({ label, value }: { label: string; value: string }) {
+  return (
+    <BrutalCard className="p-4">
+      <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+        {label}
+      </p>
+      <p className="mt-1 text-sm whitespace-pre-wrap">{value}</p>
+    </BrutalCard>
+  );
+}
+
+function Status({
+  icon,
+  title,
+  subtitle,
+}: {
+  icon: "spin";
+  title: string;
+  subtitle?: string;
+}) {
+  return (
+    <div className="mx-auto flex max-w-md flex-col items-center px-4 py-28 text-center">
+      {icon === "spin" && <Loader2 className="size-9 animate-spin text-brand" />}
+      <h1 className="mt-4 text-2xl font-bold tracking-tight">{title}</h1>
+      {subtitle && <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>}
+    </div>
+  );
+}
