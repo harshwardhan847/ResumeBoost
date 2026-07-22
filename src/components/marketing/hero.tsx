@@ -13,7 +13,7 @@ const TRUST_ITEMS = [
 
 function Hero() {
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-14 pb-20 sm:px-6 lg:px-8 lg:pt-20">
+    <section className="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 sm:pt-14 sm:pb-20 lg:px-8 lg:pt-20">
       <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-8">
         <div>
           <span className="inline-flex h-8 items-center gap-2 rounded-full border border-foreground/15 bg-card px-3 text-sm font-medium">
@@ -21,7 +21,7 @@ function Hero() {
             Free to start — no card required
           </span>
 
-          <h1 className="mt-6 text-5xl leading-[1.05] font-bold tracking-tight sm:text-6xl">
+          <h1 className="mt-6 text-4xl leading-[1.1] font-bold tracking-tight sm:text-5xl sm:leading-[1.05] lg:text-6xl">
             Stop guessing
             <br />
             why you get{" "}

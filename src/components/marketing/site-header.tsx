@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Sparkles } from "lucide-react";
 
 import { HeaderAuth } from "@/components/marketing/header-auth";
+import { SiteMobileNav } from "@/components/marketing/site-mobile-nav";
 
 const NAV_LINKS = [
   { href: "/features", label: "Features" },
@@ -33,8 +34,9 @@ function SiteHeader() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <HeaderAuth />
+          <SiteMobileNav links={NAV_LINKS} />
         </div>
       </div>
     </header>

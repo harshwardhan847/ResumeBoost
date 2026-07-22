@@ -38,7 +38,7 @@ function WhySection() {
     <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-2xl text-center">
         <Badge variant="eyebrow">WHY RESUMEBOOST</Badge>
-        <h2 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
+        <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
           Analysis that&apos;s{" "}
           <UnderlineHighlight>actually honest</UnderlineHighlight>
         </h2>

@@ -20,7 +20,7 @@ function PricingSection({ showHeading = true }: { showHeading?: boolean }) {
       {showHeading && (
         <div className="mx-auto max-w-2xl text-center">
           <Badge variant="eyebrow">PRICING</Badge>
-          <h2 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
+          <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
             Pay once you&apos;ve{" "}
             <UnderlineHighlight>seen the report.</UnderlineHighlight>
           </h2>

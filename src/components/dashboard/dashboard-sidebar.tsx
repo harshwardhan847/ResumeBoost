@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
+  Activity,
   FileSearch,
   Wand2,
   PencilLine,
@@ -17,6 +18,7 @@ import { cn } from "@/lib/utils";
 
 const NAV_ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+  { href: "/dashboard/activity", label: "Activity", icon: Activity },
   { href: "/dashboard/analyze", label: "Analyze", icon: FileSearch },
   { href: "/dashboard/generate", label: "Generate", icon: Wand2 },
   { href: "/dashboard/build", label: "Build", icon: PencilLine },
@@ -26,8 +28,10 @@ const NAV_ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
 ];
 
 /**
- * Persistent dashboard navigation: a vertical sidebar on desktop, a
- * horizontally-scrollable tab bar on mobile. Active tab is route-highlighted.
+ * Persistent dashboard navigation: always a vertical sidebar. On desktop it
+ * sits in the layout's sticky aside; on mobile the same component is rendered
+ * inside a slide-in drawer (see `dashboard-mobile-nav.tsx`). Active tab is
+ * route-highlighted.
  */
 export function DashboardSidebar() {
   const pathname = usePathname();
@@ -35,7 +39,7 @@ export function DashboardSidebar() {
   return (
     <nav
       aria-label="Dashboard"
-      className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0"
+      className="flex flex-col gap-1"
     >
       {NAV_ITEMS.map((item) => {
         const active =

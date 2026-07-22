@@ -12,7 +12,7 @@ export default function DashboardLayout({
       <DashboardHeader />
       <main className="flex-1">
         <div className="grid w-full gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[15rem_1fr] lg:gap-10 lg:px-10 lg:py-10">
-          <aside className="lg:sticky lg:top-24 lg:self-start">
+          <aside className="hidden lg:block lg:sticky lg:top-24 lg:self-start">
             <DashboardSidebar />
           </aside>
           <div className="min-w-0">{children}</div>
