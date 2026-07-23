@@ -6,7 +6,10 @@ import { ClerkProvider, useAuth } from "@clerk/nextjs";
 
 import { convexClient } from "@/lib/convex-client";
 import { AnonSessionInit } from "@/components/providers/anon-session-init";
-import { AnonMergeOnSignIn } from "@/components/providers/anon-merge-on-sign-in";
+import {
+  AnonMergeOnSignIn,
+  PostHogIdentify,
+} from "@/components/providers/anon-merge-on-sign-in";
 
 const clerkPublishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
@@ -23,6 +26,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       <ClerkProvider publishableKey={clerkPublishableKey}>
         <ConvexProviderWithClerk client={convexClient} useAuth={useAuth}>
           <AnonSessionInit />
+          <PostHogIdentify />
           <AnonMergeOnSignIn />
           {children}
         </ConvexProviderWithClerk>

@@ -12,6 +12,7 @@ import {
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
+import posthog from "posthog-js";
 
 import { api } from "@convex/_generated/api";
 import { ResumeSchema } from "@/lib/resume-schema/schema";
@@ -97,6 +98,12 @@ export function ReviewStep({ onBack }: { onBack: () => void }) {
     try {
       const { analysisId } = await startFromManual({
         resumeJson: parsed.data,
+      });
+      posthog.capture("manual_resume_analysis_started", {
+        resume_mode: parsed.data.meta.mode,
+        has_target_role: Boolean(parsed.data.meta.targetRole?.trim()),
+        experience_count: parsed.data.experience.length,
+        project_count: parsed.data.projects.length,
       });
       router.push(`/dashboard/analysis/${analysisId}`);
     } catch (err) {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useAction, useQuery } from "convex/react";
 import { Target, Ticket } from "lucide-react";
+import posthog from "posthog-js";
 
 import { api } from "@convex/_generated/api";
 import { Badge } from "@/components/ui/badge";
@@ -81,11 +82,19 @@ export function UploadAnalyzeFlow({
         anonId,
       });
 
+      const trimmedTargetRole = targetRole.trim();
+      const trimmedJobDescription = jobDescription.trim();
       const { analysisId } = await startAnalysis({
         uploadId,
         anonId,
-        targetRole: targetRole.trim() || undefined,
-        jobDescription: jobDescription.trim() || undefined,
+        targetRole: trimmedTargetRole || undefined,
+        jobDescription: trimmedJobDescription || undefined,
+      });
+      posthog.capture("resume_upload_analysis_started", {
+        file_type: fileType,
+        has_target_role: Boolean(trimmedTargetRole),
+        has_job_description: Boolean(trimmedJobDescription),
+        using_paid_credit: usingCredit,
       });
       router.push(`${reportBase}/${analysisId}`);
     } catch (err) {

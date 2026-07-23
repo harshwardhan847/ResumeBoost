@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useAuth, useClerk, useUser } from "@clerk/nextjs";
 import { useAction } from "convex/react";
 import { Loader2, Sparkles } from "lucide-react";
+import posthog from "posthog-js";
 
 import { api } from "@convex/_generated/api";
 import { Button } from "@/components/ui/button";
@@ -50,6 +51,9 @@ function BuyAnalysisInner() {
       if (!ok) throw new Error("Could not load the payment window.");
 
       const order = await createOrder({ tier: "extra_analysis" });
+      posthog.capture("extra_analysis_checkout_started", {
+        purchase_type: "extra_analysis_credit",
+      });
 
       const Razorpay = getRazorpay();
       if (!Razorpay) throw new Error("Payment library unavailable.");

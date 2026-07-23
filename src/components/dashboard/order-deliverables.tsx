@@ -2,6 +2,7 @@
 
 import { useQuery } from "convex/react";
 import { Download, FileText, Mail, Loader2, Contact } from "lucide-react";
+import posthog from "posthog-js";
 
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
@@ -61,6 +62,11 @@ export function OrderDeliverables({ orderId }: { orderId: Id<"orders"> }) {
                 <Button
                   variant="pill-outline"
                   size="sm"
+                  onClick={() =>
+                    posthog.capture("resume_downloaded", {
+                      asset_kind: asset.kind,
+                    })
+                  }
                   render={<a href={asset.url} download />}
                 >
                   <Download className="size-3.5" />
@@ -74,7 +80,10 @@ export function OrderDeliverables({ orderId }: { orderId: Id<"orders"> }) {
 
       {deliverables.coverLetter && (
         <details className="rounded-xl border-2 border-foreground/15 p-4">
-          <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+          <summary
+            className="flex cursor-pointer items-center gap-2 text-sm font-semibold"
+            onClick={() => posthog.capture("cover_letter_viewed")}
+          >
             <Mail className="size-4 text-brand" /> Cover letter text
           </summary>
           <p className="mt-3 text-sm whitespace-pre-wrap text-foreground/90">
@@ -85,7 +94,10 @@ export function OrderDeliverables({ orderId }: { orderId: Id<"orders"> }) {
 
       {deliverables.linkedin && (
         <details className="rounded-xl border-2 border-foreground/15 p-4">
-          <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+          <summary
+            className="flex cursor-pointer items-center gap-2 text-sm font-semibold"
+            onClick={() => posthog.capture("linkedin_content_viewed")}
+          >
             <Contact className="size-4 text-brand" /> LinkedIn content
           </summary>
           <div className="mt-3 space-y-2 text-sm">

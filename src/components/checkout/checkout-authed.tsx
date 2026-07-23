@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useAuth, useClerk, useUser } from "@clerk/nextjs";
 import { useAction, useQuery } from "convex/react";
 import { ArrowRight, Check, Loader2 } from "lucide-react";
+import posthog from "posthog-js";
 
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
@@ -76,6 +77,10 @@ export function CheckoutAuthed({
         parsedResumeId: analysis.parsedResumeId,
         analysisId: analysis._id,
       });
+      posthog.capture("optimization_checkout_started", {
+        tier,
+        has_intro_offer: introEligible,
+      });
 
       const Razorpay = getRazorpay();
       if (!Razorpay) throw new Error("Payment library unavailable.");
@@ -95,6 +100,7 @@ export function CheckoutAuthed({
         handler: () => {
           // Webhook confirms payment; the success page then collects the
           // follow-up answers and triggers generation.
+          posthog.capture("optimization_checkout_completed", { tier });
           router.push(`/dashboard/checkout/success?orderId=${order.orderId}`);
         },
         modal: { ondismiss: () => setBusyTier(null) },

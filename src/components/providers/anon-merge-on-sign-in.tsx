@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useAuth, useUser } from "@clerk/nextjs";
+import posthog from "posthog-js";
 import { useConvexAuth, useMutation } from "convex/react";
 
 import { api } from "@convex/_generated/api";
@@ -12,6 +13,34 @@ function readSignedAnonCookie(): string | null {
     new RegExp(`(?:^|; )${ANON_COOKIE_NAME}=([^;]*)`)
   );
   return match ? decodeURIComponent(match[1]) : null;
+}
+
+export function PostHogIdentify() {
+  const { isLoaded, user } = useUser();
+  const identifiedUserId = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!isLoaded) return;
+
+    const userId = user?.id ?? null;
+    if (userId === identifiedUserId.current) return;
+
+    if (identifiedUserId.current) {
+      posthog.reset();
+    }
+
+    if (userId && user) {
+      posthog.identify(userId, {
+        email: user.primaryEmailAddress?.emailAddress,
+        first_name: user.firstName ?? undefined,
+        last_name: user.lastName ?? undefined,
+      });
+    }
+
+    identifiedUserId.current = userId;
+  }, [isLoaded, user]);
+
+  return null;
 }
 
 /**

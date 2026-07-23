@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { FileText, Layers, RotateCcw } from "lucide-react";
+import posthog from "posthog-js";
 
 import { Badge } from "@/components/ui/badge";
 import { BrutalCard } from "@/components/ui/brutal-card";
@@ -71,14 +72,21 @@ export default function DashboardBuildIntroPage() {
   const draftInProgress = hydrated && hasExistingDraft(resume);
 
   function handleStart() {
+    const trimmedTargetRole = targetRole.trim();
     setMode(mode);
-    setTargetRole(targetRole.trim());
+    setTargetRole(trimmedTargetRole);
+    posthog.capture("resume_builder_started", {
+      resume_mode: mode,
+      has_target_role: Boolean(trimmedTargetRole),
+      resumed_draft: draftInProgress,
+    });
     router.push("/dashboard/build/contact");
   }
 
   function handleReset() {
     reset(mode);
     setLocalTargetRole("");
+    posthog.capture("resume_builder_reset", { resume_mode: mode });
   }
 
   return (

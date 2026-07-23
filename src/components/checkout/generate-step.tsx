@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useMutation } from "convex/react";
 import { toast } from "sonner";
 import { ArrowRight, Loader2, MessageSquarePlus, Sparkles } from "lucide-react";
+import posthog from "posthog-js";
 
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
@@ -56,6 +57,12 @@ export function GenerateStep({
         });
       }
       await startGeneration({ orderId: orderId as Id<"orders"> });
+      posthog.capture("resume_generation_started", {
+        followup_question_count: followups.length,
+        answered_followup_count: followups.filter(
+          (followup) => Boolean(answers[followup.id]?.trim())
+        ).length,
+      });
       // The order's `generationStartedAt` flips reactively and the parent
       // swaps this step for the "Generating…" state — so we keep `busy` true.
     } catch {
