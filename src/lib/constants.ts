@@ -1,1 +1,1 @@
-export const FREE_DAILY_ANALYSIS_LIMIT = 3;
+export const FREE_DAILY_ANALYSIS_LIMIT = 1;

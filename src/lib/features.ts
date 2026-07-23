@@ -91,7 +91,7 @@ export const FEATURES: Feature[] = [
     faqs: [
       {
         q: "Is the resume analysis really free?",
-        a: "Yes. Create a free account and you get a full analysis for free — up to three resumes a day.",
+        a: "Yes. Create a free account and you get a free analysis every day.",
       },
       {
         q: "What file formats can I upload?",

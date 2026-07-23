@@ -14,7 +14,7 @@ const FAQS = [
   {
     question: "How many free analyses do I get?",
     answer:
-      "Up to 3 resume analyses per day, at no cost. Each one includes the full report — interview score, ATS compatibility, keyword match, formatting, grammar, readability, and section-by-section suggestions.",
+      "One free resume analysis per day. Each one scores your resume — interview score, ATS compatibility, keyword match, formatting, grammar, readability — and shows the top issues holding it back, with the full fix list included when you optimize.",
   },
   {
     question: "Will the optimized resume make things up?",

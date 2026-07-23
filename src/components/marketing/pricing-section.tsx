@@ -35,7 +35,7 @@ function PricingSection({ showHeading = true }: { showHeading?: boolean }) {
         <div>
           <p className="text-sm font-bold text-success">FREE TO START</p>
           <p className="mt-1 text-lg font-semibold">
-            3 full resume analyses a day with a free account.
+            A free resume analysis every day with a free account.
           </p>
         </div>
         <Button variant="pill" render={<Link href="/dashboard/analyze" />}>

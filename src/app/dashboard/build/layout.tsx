@@ -18,7 +18,7 @@ export default function DashboardBuildLayout({
     <BuilderProvider>
       <RequireAuth
         title="Sign in to build your resume"
-        description="Create a free account to build and analyze your resume — 3 free analyses a day."
+        description="Create a free account to build and analyze your resume — a free analysis every day."
       >
         {children}
       </RequireAuth>

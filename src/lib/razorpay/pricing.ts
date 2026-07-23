@@ -81,7 +81,7 @@ export const TIERS: Record<Tier, TierInfo> = {
       "Skills optimization",
     ],
   },
-  // Bought when a user has used their 3 free daily analyses and wants another.
+  // Bought when a user has used their free daily analysis and wants another.
   // Priced the same as a resume optimization. Grants one analysis credit that
   // bypasses the daily free cap (see convex/credits.ts).
   extra_analysis: {

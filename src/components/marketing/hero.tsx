@@ -14,7 +14,7 @@ import { UnderlineHighlight } from "@/components/ui/underline-highlight";
 
 const TRUST_ITEMS = [
   "Free account — no card required",
-  "3 free analyses every day",
+  "A free analysis every day",
   "Never fabricates your experience",
 ];
 

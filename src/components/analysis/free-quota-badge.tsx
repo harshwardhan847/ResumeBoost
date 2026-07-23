@@ -28,7 +28,9 @@ export function FreeQuotaBadge() {
     <span className="inline-flex h-8 items-center gap-2 rounded-full border border-foreground/15 bg-card px-3 text-sm font-medium">
       <span className={`size-2 rounded-full ${tone}`} />
       {quota.remaining > 0
-        ? `${quota.remaining} of ${quota.limit} free analyses left today`
+        ? `${quota.remaining} of ${quota.limit} free ${
+            quota.limit === 1 ? "analysis" : "analyses"
+          } left today`
         : "Daily free limit reached — resets tomorrow"}
     </span>
   );

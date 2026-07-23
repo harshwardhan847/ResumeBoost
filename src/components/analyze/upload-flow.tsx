@@ -136,10 +136,10 @@ export function UploadAnalyzeFlow({
         {outOfQuota ? (
           <BrutalCard className="p-8 text-center">
             <h2 className="text-xl font-bold tracking-tight">
-              You&apos;ve used all 3 free analyses today
+              You&apos;ve used your free analysis today
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Your free analyses reset tomorrow — or grab another one now for the
+              Your free analysis resets tomorrow — or grab another one now for the
               same price as a resume optimization.
             </p>
             <div className="mt-5">
