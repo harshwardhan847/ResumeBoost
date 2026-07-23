@@ -8,6 +8,7 @@ import { v } from "convex/values";
 
 import { extractResumeText } from "../../src/lib/parsing";
 import { getAIProvider } from "../../src/lib/ai/provider";
+import { applyScoreBand, type ScoreSource } from "../../src/lib/analysis-band";
 import type {
   AIProvider,
   AnalysisResult,
@@ -67,13 +68,18 @@ async function scoreAndComplete(
   ai: AIProvider,
   analysisId: Id<"analyses">,
   resume: Resume,
-  opts: AnalyzeOptions
+  opts: AnalyzeOptions,
+  source: ScoreSource,
+  seed: string
 ): Promise<void> {
   const result = await ai.analyzeResume(resume, opts);
+  // The raw model scores are remapped into a deterministic band decided by the
+  // resume's origin — see src/lib/analysis-band.ts.
+  const scores = applyScoreBand(result.scores, source, seed);
   const followups = await generateFollowupsSafely(ai, resume, result, opts);
   await ctx.runMutation(internal.analyses.completeAnalysis, {
     id: analysisId,
-    scores: result.scores,
+    scores,
     sectionBreakdown: result.sectionBreakdown,
     suggestions: result.suggestions,
     followups,
@@ -158,10 +164,15 @@ export const runUploadPipeline = internalAction({
         parsedResumeId,
       });
 
-      await scoreAndComplete(ctx, ai, analysisId, resume, {
-        targetRole,
-        jobDescription,
-      });
+      await scoreAndComplete(
+        ctx,
+        ai,
+        analysisId,
+        resume,
+        { targetRole, jobDescription },
+        "upload",
+        parsedResumeId
+      );
     } catch (err) {
       await ctx.runMutation(internal.analyses.failAnalysis, {
         id: analysisId,
@@ -235,10 +246,15 @@ export const runManualPipeline = internalAction({
       });
 
       const ai = getAIProvider();
-      await scoreAndComplete(ctx, ai, analysisId, resume, {
-        targetRole,
-        jobDescription,
-      });
+      await scoreAndComplete(
+        ctx,
+        ai,
+        analysisId,
+        resume,
+        { targetRole, jobDescription },
+        "manual",
+        parsedResumeId
+      );
     } catch (err) {
       await ctx.runMutation(internal.analyses.failAnalysis, {
         id: analysisId,

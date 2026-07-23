@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "convex/react";
-import { Download, FileText, Mail, Loader2, Contact } from "lucide-react";
+import { ArrowRight, Download, FileText, Mail, Loader2, Contact } from "lucide-react";
 import posthog from "posthog-js";
 
 import { api } from "@convex/_generated/api";
@@ -40,6 +40,23 @@ export function OrderDeliverables({ orderId }: { orderId: Id<"orders"> }) {
 
   return (
     <div className="space-y-3">
+      {typeof deliverables.afterScore === "number" && (
+        <div className="flex items-center gap-2 text-sm">
+          <span className="font-semibold text-muted-foreground">
+            Interview score:
+          </span>
+          {typeof deliverables.beforeScore === "number" && (
+            <>
+              <span className="font-bold text-[#e5573f]">
+                {deliverables.beforeScore}
+              </span>
+              <ArrowRight className="size-4 text-muted-foreground" />
+            </>
+          )}
+          <span className="font-bold text-brand">{deliverables.afterScore}</span>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {deliverables.assets.map((asset) => {
           const meta = ASSET_LABELS[asset.kind] ?? {

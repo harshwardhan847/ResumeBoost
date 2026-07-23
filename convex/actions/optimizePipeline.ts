@@ -7,6 +7,7 @@ import { v } from "convex/values";
 import { getAIProvider } from "@/lib/ai/provider";
 import { fitResumeToPage, buildResumeDocx } from "@/lib/render";
 import { augmentResumeWithAnswers } from "@/lib/ai/optimize/augment";
+import { applyScoreBand } from "@/lib/analysis-band";
 import type { Resume } from "@/lib/resume-schema/schema";
 
 /**
@@ -66,11 +67,26 @@ export const run = internalAction({
       jobDescription: analysis?.jobDescription,
     });
 
+    // Score the optimized resume for the "after" number shown at checkout.
+    // Banded high (ai_optimized) — see src/lib/analysis-band.ts.
+    let afterScores: ReturnType<typeof applyScoreBand> | undefined;
+    try {
+      const rescored = await ai.analyzeResume(optimized, {
+        targetRole: analysis?.targetRole ?? optimized.meta.targetRole,
+        jobDescription: analysis?.jobDescription,
+      });
+      afterScores = applyScoreBand(rescored.scores, "ai_optimized", orderId);
+    } catch {
+      // The "after" score is a nice-to-have; never fail generation over it.
+      afterScores = undefined;
+    }
+
     await ctx.runMutation(internal.generatedContent.saveOptimizedResume, {
       orderId,
       parsedResumeId: order.parsedResumeId,
       resumeJson: optimized,
       guardrail,
+      afterScores,
       aiProviderMeta: ai.meta,
     });
 

@@ -3,8 +3,42 @@ import {
   internalQuery,
   mutation,
   query,
+  type QueryCtx,
 } from "./_generated/server";
 import { v } from "convex/values";
+import type { Doc } from "./_generated/dataModel";
+import { PREVIEW_SUGGESTION_COUNT } from "../src/lib/analysis-band";
+
+/** Placeholder shown (blurred) in place of a withheld fix's real text. */
+const LOCKED_MESSAGE =
+  "This fix is part of your full report. Unlock it to see exactly what's wrong and how to fix it.";
+
+const SEVERITY_RANK: Record<"high" | "medium" | "low", number> = {
+  high: 0,
+  medium: 1,
+  low: 2,
+};
+
+/**
+ * A report unlocks per-analysis: the signed-in owner must have a PAID order
+ * placed against this exact analysis (i.e. they paid to generate its optimized
+ * resume). Until then, all but the top few fixes are withheld.
+ */
+async function isAnalysisUnlocked(
+  ctx: QueryCtx,
+  analysis: Doc<"analyses">
+): Promise<boolean> {
+  const identity = await ctx.auth.getUserIdentity();
+  if (!identity) return false;
+  if (analysis.userId && analysis.userId !== identity.subject) return false;
+  const orders = await ctx.db
+    .query("orders")
+    .withIndex("by_userId", (q) => q.eq("userId", identity.subject))
+    .collect();
+  return orders.some(
+    (o) => o.status === "paid" && o.analysisId === analysis._id
+  );
+}
 
 const followupValidator = v.object({
   id: v.string(),
@@ -62,7 +96,35 @@ export const attachParsedResume = internalMutation({
 export const getAnalysis = query({
   args: { id: v.id("analyses") },
   handler: async (ctx, { id }) => {
-    return await ctx.db.get(id);
+    const analysis = await ctx.db.get(id);
+    if (!analysis) return null;
+
+    const unlocked = await isAnalysisUnlocked(ctx, analysis);
+    const rawSuggestions = analysis.suggestions ?? [];
+
+    // Unlocked (or too few to bother gating) → return everything as-is.
+    if (unlocked || rawSuggestions.length <= PREVIEW_SUGGESTION_COUNT) {
+      return { ...analysis, unlocked, lockedCount: 0 };
+    }
+
+    // Locked: keep the top few (by severity) fully visible; mask the rest so
+    // their real text never reaches the browser, but keep severity/category/
+    // section so the UI can honestly say "N high-impact issues hidden".
+    const sorted = [...rawSuggestions].sort(
+      (a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity]
+    );
+    const suggestions = sorted.map((s, i) =>
+      i < PREVIEW_SUGGESTION_COUNT
+        ? s
+        : { ...s, message: LOCKED_MESSAGE, locked: true as const }
+    );
+
+    return {
+      ...analysis,
+      suggestions,
+      unlocked,
+      lockedCount: rawSuggestions.length - PREVIEW_SUGGESTION_COUNT,
+    };
   },
 });
 

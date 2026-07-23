@@ -5,9 +5,9 @@ import { UnderlineHighlight } from "@/components/ui/underline-highlight";
 const REASONS = [
   {
     number: "01",
-    title: "You see the problem before you pay",
+    title: "You see where you stand before you pay",
     description:
-      "Every free analysis includes the full score breakdown and every suggestion. You decide if it's worth optimizing — there's no paywall on the diagnosis.",
+      "Every free analysis scores your resume and shows you the biggest problems holding it back. Unlock the full fix list and an optimized, ATS-safe resume when you're ready.",
     highlighted: false,
   },
   {

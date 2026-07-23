@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { useQuery } from "convex/react";
-import { Download, FileText, Loader2, IdCard as LinkedinIcon, Mail } from "lucide-react";
+import {
+  ArrowRight,
+  Download,
+  FileText,
+  Loader2,
+  IdCard as LinkedinIcon,
+  Mail,
+} from "lucide-react";
 
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
@@ -96,6 +103,13 @@ export function DeliverablesView({ orderId }: { orderId: string }) {
         </p>
       </div>
 
+      {typeof deliverables?.afterScore === "number" && (
+        <ScoreJump
+          before={deliverables.beforeScore}
+          after={deliverables.afterScore}
+        />
+      )}
+
       <div className="mt-10 space-y-3">
         {assets.map((asset) => {
           const meta = ASSET_LABELS[asset.kind] ?? {
@@ -160,6 +174,37 @@ export function DeliverablesView({ orderId }: { orderId: string }) {
         </Button>
       </div>
     </div>
+  );
+}
+
+function ScoreJump({
+  before,
+  after,
+}: {
+  before?: number;
+  after: number;
+}) {
+  return (
+    <BrutalCard highlighted className="mt-8 p-6">
+      <p className="text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        Interview score
+      </p>
+      <div className="mt-3 flex items-center justify-center gap-5">
+        {typeof before === "number" && (
+          <>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-[#e5573f]">{before}</div>
+              <div className="text-xs text-muted-foreground">Before</div>
+            </div>
+            <ArrowRight className="size-6 text-muted-foreground" />
+          </>
+        )}
+        <div className="text-center">
+          <div className="text-4xl font-bold text-brand">{after}</div>
+          <div className="text-xs text-muted-foreground">After</div>
+        </div>
+      </div>
+    </BrutalCard>
   );
 }
 

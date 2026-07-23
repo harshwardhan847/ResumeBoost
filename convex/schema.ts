@@ -168,6 +168,18 @@ export default defineSchema({
       flagged: v.boolean(),
       issues: v.array(v.string()),
     }),
+    // The "after" score shown in the deliverables view (banded high — proof the
+    // optimization worked). Optional so pre-existing rows stay valid.
+    afterScores: v.optional(
+      v.object({
+        interview: v.number(),
+        ats: v.number(),
+        keywordMatch: v.number(),
+        formatting: v.number(),
+        grammar: v.number(),
+        readability: v.number(),
+      })
+    ),
     aiProviderMeta: v.optional(v.any()),
     createdAt: v.number(),
   }).index("by_orderId", ["orderId"]),

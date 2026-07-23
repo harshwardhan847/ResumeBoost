@@ -18,12 +18,22 @@ async function assertOwnsOrder(
   return !!order && order.userId === identity.subject;
 }
 
+const scoresValidator = v.object({
+  interview: v.number(),
+  ats: v.number(),
+  keywordMatch: v.number(),
+  formatting: v.number(),
+  grammar: v.number(),
+  readability: v.number(),
+});
+
 export const saveOptimizedResume = internalMutation({
   args: {
     orderId: v.id("orders"),
     parsedResumeId: v.id("parsedResumes"),
     resumeJson: v.any(),
     guardrail: v.object({ flagged: v.boolean(), issues: v.array(v.string()) }),
+    afterScores: v.optional(scoresValidator),
     aiProviderMeta: v.optional(v.any()),
   },
   handler: async (ctx, args) => {
@@ -93,6 +103,14 @@ export const getOrderDeliverables = query({
   handler: async (ctx, { orderId }) => {
     if (!(await assertOwnsOrder(ctx, orderId))) return null;
 
+    // The "before" score comes from the analysis this order was placed against.
+    const order = await ctx.db.get(orderId);
+    let beforeScore: number | undefined;
+    if (order?.analysisId) {
+      const analysis = await ctx.db.get(order.analysisId);
+      beforeScore = analysis?.scores?.interview;
+    }
+
     const [optimizedResume, coverLetter, linkedin, assets] = await Promise.all([
       ctx.db
         .query("optimizedResumes")
@@ -124,6 +142,8 @@ export const getOrderDeliverables = query({
       coverLetter,
       linkedin,
       assets: assetsWithUrls,
+      beforeScore,
+      afterScore: optimizedResume?.afterScores?.interview,
     };
   },
 });

@@ -16,6 +16,8 @@ export interface AnalysisSuggestion {
   severity: "low" | "medium" | "high";
   message: string;
   relatedSection?: string;
+  /** True when the fix is withheld behind the paywall — `message` is masked. */
+  locked?: boolean;
 }
 
 export type SectionBreakdown = Record<

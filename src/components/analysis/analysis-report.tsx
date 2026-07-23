@@ -72,6 +72,8 @@ export function AnalysisReport({ analysisId }: { analysisId: string }) {
   }
 
   const scores = analysis.scores;
+  const unlocked = analysis.unlocked ?? false;
+  const lockedCount = analysis.lockedCount ?? 0;
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -93,6 +95,24 @@ export function AnalysisReport({ analysisId }: { analysisId: string }) {
           Generate a better resume
         </Button>
       </div>
+
+      {!unlocked && (
+        <BrutalCard className="mt-8 flex gap-3 border-[#e5573f] p-5">
+          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-[#e5573f]" />
+          <div>
+            <h2 className="text-base font-bold tracking-tight">
+              This resume is likely being filtered out
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              An interview score of {scores.interview}/100 means most ATS and
+              recruiters screen it before a human reads it. We found{" "}
+              {lockedCount > 0
+                ? `several more issues below — the top ones are shown, the rest unlock with your optimized resume.`
+                : `the issues below. Generate an optimized, ATS-safe version to fix them.`}
+            </p>
+          </div>
+        </BrutalCard>
+      )}
 
       {!hasUsedIntro && (
         <div className="mt-8">
@@ -130,7 +150,11 @@ export function AnalysisReport({ analysisId }: { analysisId: string }) {
       <section className="mt-14">
         <h2 className="text-2xl font-bold tracking-tight">What to fix</h2>
         <div className="mt-5">
-          <SuggestionList suggestions={analysis.suggestions ?? []} />
+          <SuggestionList
+            suggestions={analysis.suggestions ?? []}
+            lockedCount={lockedCount}
+            analysisId={analysisId}
+          />
         </div>
       </section>
 
