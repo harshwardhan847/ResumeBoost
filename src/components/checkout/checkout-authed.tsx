@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { useAuth, useClerk, useUser } from "@clerk/nextjs";
 import { useAction, useQuery } from "convex/react";
-import { ArrowRight, Check, Clock, Loader2, ShieldCheck } from "lucide-react";
+import { Clock, ShieldCheck } from "lucide-react";
 import posthog from "posthog-js";
 
 import { api } from "@convex/_generated/api";
@@ -19,14 +18,13 @@ import {
   formatClock,
   useIntroCountdown,
 } from "@/components/analysis/use-intro-countdown";
-import { TIERS, priceFor, type Tier } from "@/lib/razorpay/pricing";
+import { TIERS, type Tier } from "@/lib/razorpay/pricing";
 import {
   getRazorpay,
   loadRazorpayCheckout,
 } from "@/lib/razorpay/checkout-loader";
 import { checkoutHref } from "@/lib/checkout-url";
-
-const DEFAULT_TIER: Tier = "resume";
+import Link from "next/link";
 
 export function CheckoutAuthed({
   analysisId,
@@ -54,32 +52,36 @@ export function CheckoutAuthed({
 
   const createOrder = useAction(api.actions.razorpay.createOrder);
 
-  const [selectedTier, setSelectedTier] = useState<Tier>(DEFAULT_TIER);
-  const [busy, setBusy] = useState(false);
+  const [busyTier, setBusyTier] = useState<Tier | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const returnUrl = checkoutHref(analysisId, { intro: offerIntro });
 
-  async function handlePay() {
+  /** A card was clicked: gate on auth, then open payment for that tier. */
+  function handleChoose(tier: Tier) {
     if (!isSignedIn) {
       openSignIn({ forceRedirectUrl: returnUrl });
       return;
     }
-    if (!analysis || !analysis.parsedResumeId || busy) return;
+    void handlePay(tier);
+  }
+
+  async function handlePay(tier: Tier) {
+    if (!analysis || !analysis.parsedResumeId || busyTier) return;
     setError(null);
-    setBusy(true);
+    setBusyTier(tier);
     try {
       const ok = await loadRazorpayCheckout();
       if (!ok) throw new Error("Could not load the payment window.");
 
       const order = await createOrder({
-        tier: selectedTier,
+        tier,
         parsedResumeId: analysis.parsedResumeId,
         analysisId: analysis._id,
         applyIntro: introEligible,
       });
       posthog.capture("optimization_checkout_started", {
-        tier: selectedTier,
+        tier,
         has_intro_offer: introEligible,
       });
 
@@ -91,7 +93,7 @@ export function CheckoutAuthed({
         amount: order.amount,
         currency: order.currency,
         name: "ResumeBoost",
-        description: TIERS[selectedTier].name,
+        description: TIERS[tier].name,
         order_id: order.razorpayOrderId,
         prefill: {
           name: user?.fullName ?? undefined,
@@ -99,20 +101,18 @@ export function CheckoutAuthed({
         },
         theme: { color: "#f2a93b" },
         handler: () => {
-          // The webhook confirms payment and auto-starts generation; the
-          // success page then shows progress and downloads.
-          posthog.capture("optimization_checkout_completed", {
-            tier: selectedTier,
-          });
+          // The webhook confirms payment; the success page collects the
+          // follow-up answers and generates the resume.
+          posthog.capture("optimization_checkout_completed", { tier });
           router.push(`/dashboard/checkout/success?orderId=${order.orderId}`);
         },
-        modal: { ondismiss: () => setBusy(false) },
+        modal: { ondismiss: () => setBusyTier(null) },
       });
       rzp.open();
     } catch (err) {
       console.error(err);
       setError(err instanceof Error ? err.message : "Could not start checkout.");
-      setBusy(false);
+      setBusyTier(null);
     }
   }
 
@@ -138,9 +138,6 @@ export function CheckoutAuthed({
   const processing = analysis !== undefined && !analysis?.parsedResumeId;
   const cardsDisabled = analysis === undefined || processing;
 
-  const price = priceFor(selectedTier, { firstPurchase: introEligible });
-  const tier = TIERS[selectedTier];
-
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="text-center">
@@ -157,8 +154,8 @@ export function CheckoutAuthed({
           )}
         </h1>
         <p className="mt-4 text-lg text-muted-foreground">
-          One-time payment. Choose a plan, review it, then pay — generation
-          starts automatically.
+          One-time payment. Tap a plan to pay — you answer a couple of quick
+          questions right after, then we generate your files.
         </p>
         {introEligible && live && (
           <span className="mt-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-brand/10 px-3 py-1.5 text-sm font-semibold">
@@ -173,65 +170,14 @@ export function CheckoutAuthed({
 
       <div className="mt-10">
         <TierPicker
-          selected={selectedTier}
-          onSelect={setSelectedTier}
+          onChoose={handleChoose}
+          busyTier={busyTier}
           firstPurchase={introEligible}
-          disabled={cardsDisabled || busy}
+          disabled={cardsDisabled}
         />
       </div>
 
-      {/* Order summary + single confirm button — the ONLY thing that pays. */}
-      <BrutalCard
-        highlighted
-        className="mt-8 flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between"
-      >
-        <div>
-          <p className="text-sm text-muted-foreground">You&apos;re buying</p>
-          <p className="mt-0.5 text-lg font-bold tracking-tight">{tier.name}</p>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-            {tier.includes.map((item) => (
-              <li
-                key={item}
-                className="flex items-center gap-1.5 text-xs text-muted-foreground"
-              >
-                <Check className="size-3.5 shrink-0 text-success" />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="flex shrink-0 flex-col items-start gap-3 sm:items-end">
-          <div className="flex items-baseline gap-2">
-            {price.compareAtPaise && (
-              <span className="text-base font-medium text-muted-foreground line-through">
-                ₹{price.compareAtPaise / 100}
-              </span>
-            )}
-            <span className="text-3xl font-bold tracking-tight">
-              ₹{price.amountPaise / 100}
-            </span>
-          </div>
-          <Button
-            variant="pill"
-            size="lg"
-            onClick={() => void handlePay()}
-            disabled={cardsDisabled || busy}
-            className="w-full sm:w-auto"
-          >
-            {busy ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <>
-                Pay ₹{price.amountPaise / 100}
-                <ArrowRight className="size-4" />
-              </>
-            )}
-          </Button>
-        </div>
-      </BrutalCard>
-
-      <div className="mt-5 flex flex-col items-center gap-2 text-center">
+      <div className="mt-8 flex flex-col items-center gap-2 text-center">
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <ShieldCheck className="size-3.5" />
           Secure payment via Razorpay · One-time, no subscription

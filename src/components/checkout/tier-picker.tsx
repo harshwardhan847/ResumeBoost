@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { ArrowRight, Check, Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { BrutalCard } from "@/components/ui/brutal-card";
@@ -15,54 +15,52 @@ import {
 const POPULAR: Tier = "resume_cover";
 
 /**
- * Selectable pricing grid. Clicking a card SELECTS it (radio-style) — it does
- * NOT start payment. The parent renders a single confirm/Pay button from the
- * selection, so an accidental tap can never charge the user.
+ * Pricing grid where each card IS the call-to-action — a single click starts
+ * payment for that tier (there is no separate select + confirm step).
+ * `busyTier` shows a spinner on the card currently opening payment.
  */
 export function TierPicker({
-  selected,
-  onSelect,
+  onChoose,
+  busyTier,
   firstPurchase = false,
   disabled,
 }: {
-  selected: Tier | null;
-  onSelect: (tier: Tier) => void;
+  onChoose: (tier: Tier) => void;
+  busyTier?: Tier | null;
   firstPurchase?: boolean;
   disabled?: boolean;
 }) {
   return (
-    <div
-      role="radiogroup"
-      aria-label="Optimization plans"
-      className="grid gap-5 lg:grid-cols-3"
-    >
+    <div className="grid gap-5 lg:grid-cols-3">
       {OPTIMIZATION_TIERS.map((tierId) => {
         const tier = TIERS[tierId];
         const price = priceFor(tierId, { firstPurchase });
         const popular = tierId === POPULAR;
-        const isSelected = selected === tierId;
+        const isBusy = busyTier === tierId;
         return (
           <button
             key={tierId}
             type="button"
-            role="radio"
-            aria-checked={isSelected}
-            onClick={() => onSelect(tierId)}
-            disabled={disabled}
-            className="group text-left disabled:cursor-not-allowed disabled:opacity-60"
+            onClick={() => onChoose(tierId)}
+            disabled={disabled || !!busyTier}
+            className="group text-left disabled:cursor-not-allowed"
           >
             <BrutalCard
-              highlighted={isSelected}
+              highlighted={popular}
               className={cn(
                 "relative flex h-full flex-col p-6 transition-transform",
-                "group-hover:-translate-y-1 group-focus-visible:-translate-y-1",
-                isSelected && "ring-2 ring-brand ring-offset-2 ring-offset-background"
+                "group-hover:-translate-y-1 group-focus-visible:-translate-y-1"
               )}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold">{tier.name}</span>
-                {popular && <Badge variant="brand">POPULAR</Badge>}
-              </div>
+              {popular && (
+                <Badge
+                  variant="brand"
+                  className="absolute -top-3 left-1/2 -translate-x-1/2"
+                >
+                  MOST POPULAR
+                </Badge>
+              )}
+              <span className="font-semibold">{tier.name}</span>
 
               <div className="mt-3 flex items-baseline gap-2">
                 <span className="text-3xl font-bold tracking-tight">
@@ -95,18 +93,18 @@ export function TierPicker({
               <span
                 className={cn(
                   "mt-6 flex items-center justify-center gap-2 rounded-full border-2 border-foreground py-2.5 text-sm font-semibold transition-colors",
-                  isSelected
+                  popular
                     ? "bg-brand text-brand-foreground"
-                    : "bg-card group-hover:bg-brand/10"
+                    : "bg-card group-hover:bg-brand group-hover:text-brand-foreground"
                 )}
               >
-                {isSelected ? (
-                  <>
-                    <Check className="size-4" />
-                    Selected
-                  </>
+                {isBusy ? (
+                  <Loader2 className="size-4 animate-spin" />
                 ) : (
-                  "Select"
+                  <>
+                    Pay ₹{price.amountPaise / 100}
+                    <ArrowRight className="size-4" />
+                  </>
                 )}
               </span>
             </BrutalCard>
