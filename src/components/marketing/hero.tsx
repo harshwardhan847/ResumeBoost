@@ -1,5 +1,12 @@
 import Link from "next/link";
-import { Check, FileText, Gauge, ShieldCheck, Sparkles } from "lucide-react";
+import {
+  Check,
+  FileText,
+  Gauge,
+  PencilLine,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { BrutalCard } from "@/components/ui/brutal-card";
@@ -47,9 +54,10 @@ function Hero() {
             <Button
               size="xl"
               variant="pill-outline"
-              render={<Link href="/pricing" />}
+              render={<Link href="/dashboard/build" />}
             >
-              See pricing
+              <PencilLine className="size-4" />
+              Create your resume
             </Button>
           </div>
 

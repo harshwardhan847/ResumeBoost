@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useAction, useQuery } from "convex/react";
 import { Target, Ticket } from "lucide-react";
@@ -184,6 +185,15 @@ export function UploadAnalyzeFlow({
               </div>
             </BrutalCard>
             <ResumeDropzone onFile={handleFile} busy={busy} disabled={!anonId} />
+            <p className="mt-4 text-center text-sm text-muted-foreground">
+              Don&apos;t have a resume yet?{" "}
+              <Link
+                href="/dashboard/build"
+                className="font-semibold text-brand underline underline-offset-4 hover:no-underline"
+              >
+                Create one from scratch
+              </Link>
+            </p>
           </>
         )}
         {error && (

@@ -47,6 +47,15 @@ export function OverviewAuthed() {
               Drop in a PDF or DOCX to get your interview score and see exactly
               what to fix — free.
             </p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              No resume yet?{" "}
+              <Link
+                href="/dashboard/build"
+                className="font-semibold text-brand underline underline-offset-4 hover:no-underline"
+              >
+                Create one from scratch
+              </Link>
+            </p>
           </div>
         </div>
         <Button
