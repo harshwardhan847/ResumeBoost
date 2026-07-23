@@ -8,7 +8,11 @@ import { v } from "convex/values";
 
 import { extractResumeText } from "../../src/lib/parsing";
 import { getAIProvider } from "../../src/lib/ai/provider";
-import { applyScoreBand, type ScoreSource } from "../../src/lib/analysis-band";
+import {
+  applyScoreBand,
+  bandSectionScores,
+  type ScoreSource,
+} from "../../src/lib/analysis-band";
 import type {
   AIProvider,
   AnalysisResult,
@@ -74,13 +78,19 @@ async function scoreAndComplete(
 ): Promise<void> {
   const result = await ai.analyzeResume(resume, opts);
   // The raw model scores are remapped into a deterministic band decided by the
-  // resume's origin — see src/lib/analysis-band.ts.
+  // resume's origin — see src/lib/analysis-band.ts. Sections are banded the
+  // same way so the section-by-section grid agrees with the headline.
   const scores = applyScoreBand(result.scores, source, seed);
+  const sectionBreakdown = bandSectionScores(
+    result.sectionBreakdown,
+    source,
+    seed
+  );
   const followups = await generateFollowupsSafely(ai, resume, result, opts);
   await ctx.runMutation(internal.analyses.completeAnalysis, {
     id: analysisId,
     scores,
-    sectionBreakdown: result.sectionBreakdown,
+    sectionBreakdown,
     suggestions: result.suggestions,
     followups,
     aiProviderMeta: ai.meta,

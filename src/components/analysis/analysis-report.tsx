@@ -18,7 +18,12 @@ import {
   useIntroCountdown,
 } from "@/components/analysis/use-intro-countdown";
 import { INTRO_COMPARE_AT_PAISE, TIERS } from "@/lib/razorpay/pricing";
-import { SCORE_LABELS, type AnalysisScores } from "@/lib/analysis-types";
+import { checkoutHref } from "@/lib/checkout-url";
+import {
+  SCORE_LABELS,
+  toneColor,
+  type AnalysisScores,
+} from "@/lib/analysis-types";
 
 const INTRO_PRICE = TIERS.intro.amountPaise / 100;
 const INTRO_COMPARE_AT = INTRO_COMPARE_AT_PAISE / 100;
@@ -96,7 +101,7 @@ export function AnalysisReport({ analysisId }: { analysisId: string }) {
           variant="pill"
           className="shrink-0"
           render={
-            <Link href={`/dashboard/checkout?analysisId=${analysisId}`} />
+            <Link href={checkoutHref(analysisId, { intro: !hasUsedIntro })} />
           }
         >
           <Sparkles className="size-4" />
@@ -173,7 +178,9 @@ export function AnalysisReport({ analysisId }: { analysisId: string }) {
         <Button
           variant="pill"
           size="lg"
-          render={<Link href={`/dashboard/checkout?analysisId=${analysisId}`} />}
+          render={
+            <Link href={checkoutHref(analysisId, { intro: !hasUsedIntro })} />
+          }
         >
           See optimization plans
         </Button>
@@ -201,10 +208,7 @@ function FilteredOutWarning({
 }) {
   const { remaining, live } = useIntroCountdown(analysisId);
   const showIntro = !hasUsedIntro;
-  const href =
-    showIntro && live
-      ? `/dashboard/checkout?analysisId=${analysisId}&offer=intro`
-      : `/dashboard/checkout?analysisId=${analysisId}`;
+  const href = checkoutHref(analysisId, { intro: showIntro && live });
 
   return (
     <BrutalCard className="mt-8 border-[#e5573f] p-5">
@@ -265,6 +269,7 @@ function FilteredOutWarning({
 }
 
 function MiniScore({ label, value }: { label: string; value: number }) {
+  const clamped = Math.max(0, Math.min(100, value));
   return (
     <div>
       <div className="flex items-center justify-between">
@@ -273,8 +278,8 @@ function MiniScore({ label, value }: { label: string; value: number }) {
       </div>
       <div className="mt-1.5 h-2 w-full rounded-full bg-muted">
         <div
-          className="h-2 rounded-full bg-brand"
-          style={{ width: `${Math.max(0, Math.min(100, value))}%` }}
+          className="h-2 rounded-full"
+          style={{ width: `${clamped}%`, backgroundColor: toneColor(clamped) }}
         />
       </div>
     </div>

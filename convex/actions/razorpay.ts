@@ -6,7 +6,7 @@ import type { Id } from "../_generated/dataModel";
 import { v } from "convex/values";
 
 import { createRazorpayOrder } from "../../src/lib/razorpay/client";
-import { isTier, getAmountPaise } from "../../src/lib/razorpay/pricing";
+import { isTier, priceFor } from "../../src/lib/razorpay/pricing";
 
 /**
  * Creates a Razorpay order for a tier and records it. Auth-gated — checkout
@@ -19,10 +19,13 @@ export const createOrder = action({
     // Absent for an "extra_analysis" credit purchase.
     parsedResumeId: v.optional(v.id("parsedResumes")),
     analysisId: v.optional(v.id("analyses")),
+    // Request the first-purchase discount; honored only if the user hasn't
+    // paid before (verified server-side).
+    applyIntro: v.optional(v.boolean()),
   },
   handler: async (
     ctx,
-    { tier, parsedResumeId, analysisId }
+    { tier, parsedResumeId, analysisId, applyIntro }
   ): Promise<{
     orderId: Id<"orders">;
     razorpayOrderId: string;
@@ -40,22 +43,24 @@ export const createOrder = action({
       throw new Error("A resume is required for this purchase.");
     }
 
-    // The `intro` price is a first-purchase-only promotion. Enforce it here so
-    // the discounted amount can never be charged twice, regardless of the UI.
-    if (tier === "intro") {
+    // The first-purchase discount is only ever applied to a user's first paid
+    // order — verified here so it can never be redeemed twice, regardless of
+    // the UI. (Legacy `intro` orders are also gated to first purchase.)
+    const wantsDiscount = applyIntro || tier === "intro";
+    let firstPurchase = false;
+    if (wantsDiscount) {
       const hasPaid = await ctx.runQuery(internal.orders.userHasPaidOrder, {
         userId: identity.subject,
       });
-      if (hasPaid) {
-        throw new Error(
-          "The first-time offer has already been used on this account."
-        );
-      }
+      firstPurchase = !hasPaid;
     }
+
+    // Authoritative, server-computed amount — never trusted from the client.
+    const { amountPaise } = priceFor(tier, { firstPurchase });
 
     const receipt = `rb_${Date.now()}_${identity.subject.slice(-8)}`;
     const { razorpayOrderId, amount, keyId } = await createRazorpayOrder({
-      tier,
+      amountPaise,
       receipt,
       notes: { clerkUserId: identity.subject, tier },
     });
@@ -65,7 +70,7 @@ export const createOrder = action({
       parsedResumeId,
       analysisId,
       tier,
-      amount: getAmountPaise(tier),
+      amount,
       razorpayOrderId,
     });
 

@@ -15,6 +15,7 @@ import { TIERS } from "@/lib/razorpay/pricing";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { OrderDeliverables } from "@/components/dashboard/order-deliverables";
+import { checkoutHref } from "@/lib/checkout-url";
 
 export function DownloadsAuthed() {
   const orders = useQuery(api.orders.listOrdersForUser, {});
@@ -106,7 +107,17 @@ export function DownloadsAuthed() {
 
               {order.status !== "paid" && (
                 <div className="mt-3">
-                  <Button variant="pill-outline" size="sm" render={<Link href="/checkout" />}>
+                  <Button
+                    variant="pill-outline"
+                    size="sm"
+                    render={
+                      <Link
+                        href={checkoutHref(order.analysisId ?? null, {
+                          intro: true,
+                        })}
+                      />
+                    }
+                  >
                     Try again
                   </Button>
                 </div>

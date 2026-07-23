@@ -21,10 +21,11 @@ export interface Followup {
 }
 
 /**
- * Post-payment step: the user answers the AI's gap-filling questions, then
- * triggers generation. Their answers are folded into the resume (as their own
- * real facts) by the optimize pipeline. Shown on the checkout-success page and
- * the dashboard order view until generation has been kicked off.
+ * Post-payment step (shown on the checkout-success page once payment is
+ * confirmed and before generation starts): the user answers the AI's
+ * gap-filling questions, then triggers a SINGLE generation. Their answers are
+ * folded into the resume (as their own real facts) by the optimize pipeline,
+ * so the very first generated resume is the final one — there's no regenerate.
  */
 export function GenerateStep({
   orderId,
@@ -44,10 +45,12 @@ export function GenerateStep({
   );
   const [busy, setBusy] = useState(false);
 
+  const hasQuestions = followups.length > 0;
+
   async function handleGenerate() {
     setBusy(true);
     try {
-      if (followups.length > 0 && analysisId) {
+      if (hasQuestions && analysisId) {
         await saveAnswers({
           id: analysisId as Id<"analyses">,
           answers: followups.map((f) => ({
@@ -59,12 +62,12 @@ export function GenerateStep({
       await startGeneration({ orderId: orderId as Id<"orders"> });
       posthog.capture("resume_generation_started", {
         followup_question_count: followups.length,
-        answered_followup_count: followups.filter(
-          (followup) => Boolean(answers[followup.id]?.trim())
+        answered_followup_count: followups.filter((f) =>
+          Boolean(answers[f.id]?.trim())
         ).length,
       });
-      // The order's `generationStartedAt` flips reactively and the parent
-      // swaps this step for the "Generating…" state — so we keep `busy` true.
+      // The order's `generationStartedAt` flips reactively and the parent swaps
+      // this step for the "Generating…" state — so we keep `busy` true.
     } catch {
       toast.error("Couldn't start generating. Please try again.");
       setBusy(false);
@@ -76,18 +79,18 @@ export function GenerateStep({
       <div className="text-center">
         <Badge variant="success">PAID</Badge>
         <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
-          {followups.length > 0
+          {hasQuestions
             ? "Answer a few questions, then we build your resume"
             : "You're all set — let's build your resume"}
         </h1>
         <p className="mt-3 text-muted-foreground">
-          {followups.length > 0
-            ? "These fill the gaps we found. Your answers become real content on your optimized resume — the more you add, the higher it scores."
+          {hasQuestions
+            ? "These fill the gaps we found. Your answers become real content on your resume — the more you add, the higher it scores. This is your one generation, so add what you can now."
             : "We'll optimize your resume, fit it to one page, and render your files."}
         </p>
       </div>
 
-      {followups.length > 0 && (
+      {hasQuestions && (
         <div className="mt-8 space-y-4">
           <div className="flex items-center gap-2">
             <MessageSquarePlus className="size-5 text-brand" />
@@ -130,12 +133,7 @@ export function GenerateStep({
       )}
 
       <div className="mt-8 flex flex-col items-center gap-3">
-        <Button
-          variant="pill"
-          size="xl"
-          onClick={handleGenerate}
-          disabled={busy}
-        >
+        <Button variant="pill" size="xl" onClick={handleGenerate} disabled={busy}>
           {busy ? (
             <Loader2 className="size-4 animate-spin" />
           ) : (
@@ -144,9 +142,10 @@ export function GenerateStep({
           Generate my resume
           <ArrowRight className="size-4" />
         </Button>
-        {followups.length > 0 && (
+        {hasQuestions && (
           <p className="text-sm text-muted-foreground">
-            You can skip any question — but answers make a real difference.
+            You can skip any question — but answers make a real difference, and
+            this is your one build.
           </p>
         )}
       </div>

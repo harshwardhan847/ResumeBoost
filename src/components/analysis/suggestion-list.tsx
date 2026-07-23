@@ -4,6 +4,7 @@ import { AlertTriangle, ArrowUpCircle, Info, Lock, Sparkles } from "lucide-react
 import { cn } from "@/lib/utils";
 import { BrutalCard } from "@/components/ui/brutal-card";
 import { Button } from "@/components/ui/button";
+import { checkoutHref } from "@/lib/checkout-url";
 import type { AnalysisSuggestion } from "@/lib/analysis-types";
 
 const SEVERITY: Record<
@@ -71,15 +72,7 @@ export function SuggestionList({
           <Button
             variant="pill"
             className="shrink-0"
-            render={
-              <Link
-                href={
-                  analysisId
-                    ? `/dashboard/checkout?analysisId=${analysisId}`
-                    : "/dashboard/checkout"
-                }
-              />
-            }
+            render={<Link href={checkoutHref(analysisId, { intro: true })} />}
           >
             <Sparkles className="size-4" />
             Unlock all fixes

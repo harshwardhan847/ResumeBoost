@@ -6,7 +6,6 @@
  * import this module in client/browser code.
  */
 import Razorpay from "razorpay";
-import { getAmountPaise, type Tier } from "./pricing";
 
 let cachedClient: Razorpay | null = null;
 
@@ -43,19 +42,19 @@ export interface CreateRazorpayOrderResult {
 }
 
 /**
- * Creates a Razorpay order for the given tier.
+ * Creates a Razorpay order for a SERVER-computed amount.
  *
- * The charged amount is ALWAYS computed server-side via `getAmountPaise` —
- * the caller cannot influence the amount, only the `tier` selection, the
- * `receipt` identifier, and optional `notes` metadata.
+ * The `amountPaise` MUST be resolved by the caller via the pricing module
+ * (`priceFor` / `getAmountPaise`) from a validated tier — never a raw
+ * client-supplied value. This function only forwards it to Razorpay.
  */
 export async function createRazorpayOrder(params: {
-  tier: Tier;
+  amountPaise: number;
   receipt: string;
   notes?: Record<string, string>;
 }): Promise<CreateRazorpayOrderResult> {
   const client = getRazorpayClient();
-  const amount = getAmountPaise(params.tier);
+  const amount = params.amountPaise;
 
   const order = await client.orders.create({
     amount,

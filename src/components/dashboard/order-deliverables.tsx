@@ -28,7 +28,7 @@ export function OrderDeliverables({ orderId }: { orderId: Id<"orders"> }) {
     return <Skeleton className="h-24 w-full rounded-xl" />;
   }
 
-  if (deliverables === null || deliverables.assets.length === 0) {
+  if (deliverables === null || !deliverables.filesReady) {
     return (
       <div className="flex items-center gap-3 rounded-xl border-2 border-dashed border-foreground/20 p-4 text-sm text-muted-foreground">
         <Loader2 className="size-4 animate-spin" />

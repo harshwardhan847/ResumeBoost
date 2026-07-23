@@ -105,8 +105,25 @@ export function isTier(x: string): x is Tier {
   return Object.prototype.hasOwnProperty.call(TIERS, x);
 }
 
-/** The first-time-only promotional tier id. */
+/** The first-time-only promotional tier id (legacy — kept for historical
+ * orders; new checkouts apply FIRST_PURCHASE_DISCOUNT_PAISE to a real tier). */
 export const INTRO_TIER: Tier = "intro";
+
+/**
+ * The optimization tiers offered in checkout, in display order. `intro` and
+ * `extra_analysis` are intentionally excluded — intro is now a first-purchase
+ * discount applied to these, and extra_analysis is bought separately.
+ */
+export const OPTIMIZATION_TIERS: Tier[] = [
+  "resume",
+  "resume_cover",
+  "career_pack",
+];
+
+/** Flat discount applied to a user's FIRST optimization purchase (₹9). Makes
+ * the base `resume` tier ₹20 — the old intro price — for first-timers, and
+ * gives the same saving on whichever tier they pick. */
+export const FIRST_PURCHASE_DISCOUNT_PAISE = 900;
 
 /**
  * The "compare at" price the intro offer is discounted from — shown struck
@@ -114,6 +131,30 @@ export const INTRO_TIER: Tier = "intro";
  * always accurate against what the user would otherwise pay.
  */
 export const INTRO_COMPARE_AT_PAISE = TIERS.resume.amountPaise;
+
+/** Resolved price for a tier, honoring the first-purchase discount. */
+export interface ResolvedPrice {
+  amountPaise: number;
+  /** Base price before discount, when a discount applied (for strikethrough). */
+  compareAtPaise?: number;
+}
+
+/**
+ * Authoritative price for a tier. On a first optimization purchase the flat
+ * first-purchase discount is applied and the base price is returned as
+ * `compareAtPaise`. `extra_analysis`/`intro` never discount here.
+ */
+export function priceFor(
+  tier: Tier,
+  opts: { firstPurchase?: boolean } = {}
+): ResolvedPrice {
+  const base = getAmountPaise(tier);
+  const discountable =
+    opts.firstPurchase && (OPTIMIZATION_TIERS as string[]).includes(tier);
+  if (!discountable) return { amountPaise: base };
+  const amountPaise = Math.max(0, base - FIRST_PURCHASE_DISCOUNT_PAISE);
+  return { amountPaise, compareAtPaise: base };
+}
 
 /**
  * How long the on-screen intro-offer countdown runs, in milliseconds. The

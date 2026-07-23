@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/table";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { StatusBadge } from "@/components/dashboard/status-badge";
+import { checkoutHref } from "@/lib/checkout-url";
 
 export function HistoryAuthed() {
   const analyses = useQuery(api.analyses.listMyAnalyses, {});
@@ -100,7 +101,7 @@ export function HistoryAuthed() {
                           size="sm"
                           render={
                             <Link
-                              href={`/checkout?analysisId=${analysis._id}`}
+                              href={checkoutHref(analysis._id, { intro: true })}
                             />
                           }
                         >

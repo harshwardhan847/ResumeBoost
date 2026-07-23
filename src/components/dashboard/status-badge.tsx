@@ -14,10 +14,10 @@ const STATUS_META: Record<
   Status,
   { label: string; variant: "success" | "brand" | "outline" | "destructive" }
 > = {
-  pending: { label: "Pending", variant: "brand" },
+  pending: { label: "Analyzing", variant: "brand" },
   complete: { label: "Complete", variant: "success" },
   error: { label: "Error", variant: "destructive" },
-  created: { label: "Pending", variant: "brand" },
+  created: { label: "Payment pending", variant: "outline" },
   paid: { label: "Paid", variant: "success" },
   failed: { label: "Failed", variant: "destructive" },
   refunded: { label: "Refunded", variant: "outline" },

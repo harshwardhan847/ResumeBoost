@@ -35,7 +35,18 @@ export const SCORE_LABELS: Record<keyof AnalysisScores, string> = {
 };
 
 export function scoreTone(score: number): "good" | "ok" | "weak" {
-  if (score >= 75) return "good";
-  if (score >= 50) return "ok";
+  if (score >= 80) return "good";
+  if (score >= 60) return "ok";
   return "weak";
+}
+
+/** CSS color for a score's tone — red below 60, brand 60–79, green 80+. */
+export const TONE_COLOR: Record<ReturnType<typeof scoreTone>, string> = {
+  good: "var(--success)",
+  ok: "var(--brand)",
+  weak: "#e5573f",
+};
+
+export function toneColor(score: number): string {
+  return TONE_COLOR[scoreTone(score)];
 }

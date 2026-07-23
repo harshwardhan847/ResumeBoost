@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UnderlineHighlight } from "@/components/ui/underline-highlight";
 import { UploadAnalyzeFlow } from "@/components/analyze/upload-flow";
+import { checkoutHref } from "@/lib/checkout-url";
 
 /**
  * "Generate" tab. Generation is analysis-gated (the optimizer works off a
@@ -54,7 +55,7 @@ export function GenerateAuthed() {
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Answer a few quick questions, get a free score, then generate your
-              optimized one-page resume for ₹20.
+              optimized one-page resume — from ₹20 for your first purchase.
             </p>
           </div>
         </div>
@@ -105,7 +106,7 @@ export function GenerateAuthed() {
                       variant="pill"
                       size="sm"
                       render={
-                        <Link href={`/checkout?analysisId=${analysis._id}`} />
+                        <Link href={checkoutHref(analysis._id, { intro: true })} />
                       }
                     >
                       <Sparkles className="size-3.5" />

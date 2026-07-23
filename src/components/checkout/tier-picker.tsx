@@ -1,62 +1,85 @@
 "use client";
 
-import { ArrowRight, Check, Loader2 } from "lucide-react";
+import { Check } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { BrutalCard } from "@/components/ui/brutal-card";
 import { Badge } from "@/components/ui/badge";
-import { TIERS, type Tier } from "@/lib/razorpay/pricing";
+import {
+  OPTIMIZATION_TIERS,
+  TIERS,
+  priceFor,
+  type Tier,
+} from "@/lib/razorpay/pricing";
 
-const ORDER: Tier[] = ["resume", "resume_cover", "career_pack"];
 const POPULAR: Tier = "resume_cover";
 
 /**
- * Pricing grid where each card IS the call-to-action — clicking a card starts
- * checkout for that tier (there is no separate bottom button). `busyTier`
- * shows a spinner on the card that's currently opening payment.
+ * Selectable pricing grid. Clicking a card SELECTS it (radio-style) — it does
+ * NOT start payment. The parent renders a single confirm/Pay button from the
+ * selection, so an accidental tap can never charge the user.
  */
 export function TierPicker({
-  onChoose,
-  busyTier,
+  selected,
+  onSelect,
+  firstPurchase = false,
   disabled,
 }: {
-  onChoose: (tier: Tier) => void;
-  busyTier?: Tier | null;
+  selected: Tier | null;
+  onSelect: (tier: Tier) => void;
+  firstPurchase?: boolean;
   disabled?: boolean;
 }) {
   return (
-    <div className="grid gap-5 lg:grid-cols-3">
-      {ORDER.map((tierId) => {
+    <div
+      role="radiogroup"
+      aria-label="Optimization plans"
+      className="grid gap-5 lg:grid-cols-3"
+    >
+      {OPTIMIZATION_TIERS.map((tierId) => {
         const tier = TIERS[tierId];
-        const isBusy = busyTier === tierId;
+        const price = priceFor(tierId, { firstPurchase });
         const popular = tierId === POPULAR;
+        const isSelected = selected === tierId;
         return (
           <button
             key={tierId}
             type="button"
-            onClick={() => onChoose(tierId)}
-            disabled={disabled || !!busyTier}
-            className="group text-left disabled:cursor-not-allowed"
+            role="radio"
+            aria-checked={isSelected}
+            onClick={() => onSelect(tierId)}
+            disabled={disabled}
+            className="group text-left disabled:cursor-not-allowed disabled:opacity-60"
           >
             <BrutalCard
-              highlighted={popular}
+              highlighted={isSelected}
               className={cn(
                 "relative flex h-full flex-col p-6 transition-transform",
-                "group-hover:-translate-y-1 group-focus-visible:-translate-y-1"
+                "group-hover:-translate-y-1 group-focus-visible:-translate-y-1",
+                isSelected && "ring-2 ring-brand ring-offset-2 ring-offset-background"
               )}
             >
-              {popular && (
-                <Badge
-                  variant="brand"
-                  className="absolute -top-3 left-1/2 -translate-x-1/2"
-                >
-                  MOST POPULAR
-                </Badge>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold">{tier.name}</span>
+                {popular && <Badge variant="brand">POPULAR</Badge>}
+              </div>
+
+              <div className="mt-3 flex items-baseline gap-2">
+                <span className="text-3xl font-bold tracking-tight">
+                  ₹{price.amountPaise / 100}
+                </span>
+                {price.compareAtPaise && (
+                  <span className="text-base font-medium text-muted-foreground line-through">
+                    ₹{price.compareAtPaise / 100}
+                  </span>
+                )}
+              </div>
+              {price.compareAtPaise && (
+                <span className="mt-1 text-xs font-semibold text-brand">
+                  First-time price
+                </span>
               )}
-              <span className="font-semibold">{tier.name}</span>
-              <p className="mt-3 text-3xl font-bold tracking-tight">
-                ₹{tier.amountPaise / 100}
-              </p>
+
               <p className="mt-2 text-sm text-muted-foreground">
                 {tier.description}
               </p>
@@ -68,21 +91,22 @@ export function TierPicker({
                   </li>
                 ))}
               </ul>
+
               <span
                 className={cn(
                   "mt-6 flex items-center justify-center gap-2 rounded-full border-2 border-foreground py-2.5 text-sm font-semibold transition-colors",
-                  popular
+                  isSelected
                     ? "bg-brand text-brand-foreground"
-                    : "bg-card group-hover:bg-brand group-hover:text-brand-foreground"
+                    : "bg-card group-hover:bg-brand/10"
                 )}
               >
-                {isBusy ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
+                {isSelected ? (
                   <>
-                    Pay ₹{tier.amountPaise / 100}
-                    <ArrowRight className="size-4" />
+                    <Check className="size-4" />
+                    Selected
                   </>
+                ) : (
+                  "Select"
                 )}
               </span>
             </BrutalCard>

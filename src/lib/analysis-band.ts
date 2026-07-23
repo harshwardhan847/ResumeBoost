@@ -99,3 +99,28 @@ export function applyScoreBand(
   }
   return banded;
 }
+
+/** One section's score + notes, as produced by the analyzer. */
+type SectionEntry = { score: number; notes: string[] };
+
+/**
+ * Remap every section's `score` into the same low/high band as the secondary
+ * dimensions, so the section-by-section grid stays consistent with the banded
+ * headline (otherwise raw section scores stay green while the headline is low).
+ * Notes are preserved. Returns a new object; does not mutate the input.
+ */
+export function bandSectionScores(
+  sectionBreakdown: Record<string, SectionEntry>,
+  source: ScoreSource,
+  seed: string
+): Record<string, SectionEntry> {
+  const band = SECONDARY_BAND[source];
+  const out: Record<string, SectionEntry> = {};
+  for (const [key, entry] of Object.entries(sectionBreakdown)) {
+    out[key] = {
+      score: toBand(entry.score, band, seed, `section:${key}`),
+      notes: entry.notes,
+    };
+  }
+  return out;
+}

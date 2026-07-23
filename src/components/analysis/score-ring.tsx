@@ -1,11 +1,5 @@
 import { cn } from "@/lib/utils";
-import { scoreTone } from "@/lib/analysis-types";
-
-const TONE_COLOR: Record<ReturnType<typeof scoreTone>, string> = {
-  good: "var(--success)",
-  ok: "var(--brand)",
-  weak: "#e5573f",
-};
+import { toneColor } from "@/lib/analysis-types";
 
 export function ScoreRing({
   score,
@@ -21,7 +15,7 @@ export function ScoreRing({
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.max(0, Math.min(100, score));
   const offset = circumference - (clamped / 100) * circumference;
-  const color = TONE_COLOR[scoreTone(clamped)];
+  const color = toneColor(clamped);
 
   return (
     <div className="flex flex-col items-center gap-2">
@@ -59,7 +53,7 @@ export function ScoreRing({
 
 export function ScoreBar({ score, label }: { score: number; label: string }) {
   const clamped = Math.max(0, Math.min(100, score));
-  const color = TONE_COLOR[scoreTone(clamped)];
+  const color = toneColor(clamped);
   return (
     <div>
       <div className="flex items-center justify-between text-sm">

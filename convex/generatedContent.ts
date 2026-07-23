@@ -137,6 +137,17 @@ export const getOrderDeliverables = query({
       }))
     );
 
+    // "Ready" means every deliverable the tier promises exists — not just the
+    // resume PDF/DOCX. Otherwise a career_pack would flash "ready" before its
+    // cover letter / LinkedIn content finishes generating.
+    const tier = order?.tier;
+    const wantsCover = tier === "resume_cover" || tier === "career_pack";
+    const wantsLinkedin = tier === "career_pack";
+    const filesReady =
+      assets.length > 0 &&
+      (!wantsCover || coverLetter !== null) &&
+      (!wantsLinkedin || linkedin !== null);
+
     return {
       optimizedResume,
       coverLetter,
@@ -144,6 +155,8 @@ export const getOrderDeliverables = query({
       assets: assetsWithUrls,
       beforeScore,
       afterScore: optimizedResume?.afterScores?.interview,
+      tier,
+      filesReady,
     };
   },
 });

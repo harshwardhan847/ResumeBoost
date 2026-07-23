@@ -147,10 +147,10 @@ export const markPaid = internalMutation({
       return { alreadyPaid: false };
     }
 
-    // NOTE: for optimization orders, generation is NOT started here. After
-    // paying, the user answers the AI follow-up questions, then explicitly
-    // triggers generation via `startGeneration` (so their answers are folded
-    // in). See convex/actions/optimizePipeline.ts.
+    // NOTE: for optimization orders, generation is NOT started here. Right
+    // after paying, the user answers the AI follow-up questions on the success
+    // page, then triggers a single generation via `startGeneration` (so their
+    // answers are folded into the final resume). See actions/optimizePipeline.
     return { alreadyPaid: false };
   },
 });

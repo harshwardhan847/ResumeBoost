@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "convex/react";
 import {
@@ -9,6 +10,7 @@ import {
   Loader2,
   IdCard as LinkedinIcon,
   Mail,
+  TriangleAlert,
 } from "lucide-react";
 
 import { api } from "@convex/_generated/api";
@@ -32,42 +34,74 @@ export function DeliverablesView({ orderId }: { orderId: string }) {
   const deliverables = useQuery(api.generatedContent.getOrderDeliverables, {
     orderId: orderId as Id<"orders">,
   });
-  // The analysis carries the AI follow-up questions the user answers before
-  // generation. Only queried once we know the order's analysisId.
+  // The analysis carries the AI follow-up questions the user answers right
+  // after payment. Only queried once we know the order's analysisId.
   const analysis = useQuery(
     api.analyses.getAnalysis,
     order?.analysisId ? { id: order.analysisId } : "skip"
   );
 
+  // Track how long we've been waiting for payment confirmation, so we can show
+  // a manual-recovery panel instead of an endless spinner if the webhook lags.
+  const [waitedTooLong, setWaitedTooLong] = useState(false);
+  const paymentPending = !order || order.status !== "paid";
+  useEffect(() => {
+    // Only arms while payment is pending; once confirmed the component moves
+    // to the generating/ready branch and this panel is never shown again, so
+    // there's no need to reset the flag synchronously here.
+    if (!paymentPending) return;
+    const t = setTimeout(() => setWaitedTooLong(true), 20_000);
+    return () => clearTimeout(t);
+  }, [paymentPending]);
+
   if (order === undefined) {
     return <Status icon="spin" title="Loading your order…" />;
   }
-  if (order === null) {
+
+  if (order === null || order.status !== "paid") {
+    if (waitedTooLong) {
+      return (
+        <div className="mx-auto max-w-md px-4 py-24 text-center">
+          <TriangleAlert className="mx-auto size-9 text-brand" />
+          <h1 className="mt-4 text-2xl font-bold tracking-tight">
+            Taking longer than usual
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            If your payment went through, it can take a moment to confirm. Try
+            refreshing — your files will appear here automatically. If you were
+            charged and nothing shows up, contact support with your order id.
+          </p>
+          <div className="mt-6 flex flex-col items-center gap-2">
+            <Button variant="pill" onClick={() => window.location.reload()}>
+              Refresh
+            </Button>
+            <Button
+              variant="pill-outline"
+              size="sm"
+              render={<Link href="/dashboard/downloads" />}
+            >
+              Go to downloads
+            </Button>
+          </div>
+        </div>
+      );
+    }
     return (
       <Status
         icon="spin"
         title="Confirming your payment…"
-        subtitle="This page updates automatically once payment is confirmed."
-      />
-    );
-  }
-  if (order.status !== "paid") {
-    return (
-      <Status
-        icon="spin"
-        title="Confirming your payment…"
-        subtitle="We're waiting for the payment confirmation. This updates on its own — no need to refresh."
+        subtitle="This updates on its own — no need to refresh."
       />
     );
   }
 
   const assets = deliverables?.assets ?? [];
-  const ready = assets.length > 0;
+  const ready = deliverables?.filesReady ?? false;
 
-  // Paid, but generation hasn't been kicked off yet → the user answers the AI
-  // questions and triggers it. (Once started, `generationStartedAt` is set and
-  // we fall through to the "Generating…" state below.)
-  if (!ready && !order.generationStartedAt) {
+  // Paid, but generation hasn't been kicked off yet → collect the follow-up
+  // answers, then generate once. (Wait for the analysis query so we don't flash
+  // the step without its questions.)
+  if (!order.generationStartedAt) {
     if (order.analysisId && analysis === undefined) {
       return <Status icon="spin" title="Loading…" />;
     }
@@ -86,7 +120,7 @@ export function DeliverablesView({ orderId }: { orderId: string }) {
       <Status
         icon="spin"
         title="Generating your files…"
-        subtitle="Optimizing your resume, fitting it to one page, and rendering PDF + DOCX. This takes a moment."
+        subtitle="Optimizing your resume, fitting it to one page, and rendering everything your plan includes. This takes a moment and updates automatically."
       />
     );
   }
@@ -177,13 +211,7 @@ export function DeliverablesView({ orderId }: { orderId: string }) {
   );
 }
 
-function ScoreJump({
-  before,
-  after,
-}: {
-  before?: number;
-  after: number;
-}) {
+function ScoreJump({ before, after }: { before?: number; after: number }) {
   return (
     <BrutalCard highlighted className="mt-8 p-6">
       <p className="text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground">

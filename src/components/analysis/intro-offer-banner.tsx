@@ -11,6 +11,7 @@ import {
   formatClock,
   useIntroCountdown,
 } from "@/components/analysis/use-intro-countdown";
+import { checkoutHref } from "@/lib/checkout-url";
 
 const INTRO_PRICE = TIERS.intro.amountPaise / 100;
 const COMPARE_AT = INTRO_COMPARE_AT_PAISE / 100;
@@ -20,9 +21,7 @@ export function IntroOfferBanner({ analysisId }: { analysisId: string }) {
 
   // While the offer window is live, checkout opens on the intro deal. Once it
   // lapses, hand off to standard pricing so the urgency stays honest.
-  const href = live
-    ? `/dashboard/checkout?analysisId=${analysisId}&offer=intro`
-    : `/dashboard/checkout?analysisId=${analysisId}`;
+  const href = checkoutHref(analysisId, { intro: live });
 
   return (
     <BrutalCard
@@ -54,20 +53,16 @@ export function IntroOfferBanner({ analysisId }: { analysisId: string }) {
             </span>
           </div>
 
-          {live ? (
+          {live && (
             <div className="flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-3 py-1.5">
               <Clock className="size-4 text-brand" />
               <span className="text-sm font-medium text-muted-foreground">
-                Offer ends in
+                First-time price ends in
               </span>
               <span className="font-mono text-sm font-bold tabular-nums">
                 {remaining === null ? "15:00" : formatClock(remaining)}
               </span>
             </div>
-          ) : (
-            <span className="text-sm font-semibold text-[#e5573f]">
-              Intro offer expired — standard pricing applies
-            </span>
           )}
 
           <Button
@@ -76,7 +71,7 @@ export function IntroOfferBanner({ analysisId }: { analysisId: string }) {
             render={<Link href={href} />}
           >
             <Sparkles className="size-4" />
-            {live ? `Generate my resume for ₹${INTRO_PRICE}` : "Optimize this resume"}
+            {`Generate my resume for ₹${INTRO_PRICE}`}
             <ArrowRight className="size-4" />
           </Button>
         </div>

@@ -69,6 +69,36 @@ export function ActivityAuthed() {
         A snapshot of your analyses, purchases, and downloads.
       </p>
 
+      {fileOrders.length > 0 && (
+        <BrutalCard
+          highlighted
+          className="mt-8 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex items-center gap-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border-2 border-foreground bg-brand">
+              <Download className="size-4 text-brand-foreground" />
+            </span>
+            <div>
+              <p className="text-sm font-bold">Your optimized order</p>
+              <p className="text-xs text-muted-foreground">
+                {TIERS[fileOrders[0].tier].name} — open to finish or download.
+              </p>
+            </div>
+          </div>
+          <Button
+            variant="pill"
+            size="sm"
+            render={
+              <Link
+                href={`/dashboard/checkout/success?orderId=${fileOrders[0]._id}`}
+              />
+            }
+          >
+            View files
+          </Button>
+        </BrutalCard>
+      )}
+
       <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatTile
           icon={FileText}
@@ -155,6 +185,22 @@ export function ActivityAuthed() {
                       View report
                     </Button>
                   )}
+                  {item.kind === "order" &&
+                    item.status === "paid" &&
+                    item.tier !== "extra_analysis" && (
+                      <Button
+                        variant="pill-outline"
+                        size="sm"
+                        render={
+                          <Link
+                            href={`/dashboard/checkout/success?orderId=${item.id}`}
+                          />
+                        }
+                      >
+                        <ExternalLink className="size-3.5" />
+                        View files
+                      </Button>
+                    )}
                 </div>
               </BrutalCard>
             ))}

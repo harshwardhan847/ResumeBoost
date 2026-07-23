@@ -2,16 +2,24 @@
 
 import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
-import { FileUp, ArrowRight } from "lucide-react";
+import { useQuery } from "convex/react";
+import { FileUp, ArrowRight, FileText, Sparkles } from "lucide-react";
 
+import { api } from "@convex/_generated/api";
 import { Badge } from "@/components/ui/badge";
 import { BrutalCard } from "@/components/ui/brutal-card";
 import { Button } from "@/components/ui/button";
 import { UnderlineHighlight } from "@/components/ui/underline-highlight";
+import { TIERS } from "@/lib/razorpay/pricing";
 import { FEATURES } from "@/lib/features";
+import { OrderDeliverables } from "@/components/dashboard/order-deliverables";
 
 export function OverviewAuthed() {
   const { user } = useUser();
+  const orders = useQuery(api.orders.listOrdersForUser, {});
+  const latestFileOrder = orders?.find(
+    (o) => o.status === "paid" && o.tier !== "extra_analysis"
+  );
 
   return (
     <div>
@@ -69,6 +77,63 @@ export function OverviewAuthed() {
           <ArrowRight className="size-4" />
         </Button>
       </BrutalCard>
+
+      {latestFileOrder && (
+        <BrutalCard className="mt-6 p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border-2 border-foreground bg-brand">
+                <FileText className="size-5 text-brand-foreground" />
+              </span>
+              <div>
+                <h2 className="text-lg font-bold tracking-tight">
+                  Your latest resume
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  {TIERS[latestFileOrder.tier].name}
+                </p>
+              </div>
+            </div>
+            <Button
+              variant="pill-outline"
+              size="sm"
+              className="shrink-0"
+              render={<Link href="/dashboard/downloads" />}
+            >
+              All files
+              <ArrowRight className="size-3.5" />
+            </Button>
+          </div>
+
+          <div className="mt-4">
+            {latestFileOrder.generationStartedAt ? (
+              // Files ready → download buttons; still generating → spinner.
+              <OrderDeliverables orderId={latestFileOrder._id} />
+            ) : (
+              // Paid but not generated yet — send them to answer the questions.
+              <div className="flex flex-col gap-3 rounded-xl border-2 border-dashed border-foreground/20 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm text-muted-foreground">
+                  You&apos;ve paid — answer a couple of quick questions to
+                  generate your resume.
+                </p>
+                <Button
+                  variant="pill"
+                  size="sm"
+                  className="shrink-0"
+                  render={
+                    <Link
+                      href={`/dashboard/checkout/success?orderId=${latestFileOrder._id}`}
+                    />
+                  }
+                >
+                  <Sparkles className="size-3.5" />
+                  Finish &amp; generate
+                </Button>
+              </div>
+            )}
+          </div>
+        </BrutalCard>
+      )}
 
       {/* Feature navigation: one card per feature, deep-linking to its tab. */}
       <section className="mt-10">
