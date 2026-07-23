@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useQuery } from "convex/react";
-import { AlertTriangle, Loader2, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowRight, Clock, Loader2, Sparkles } from "lucide-react";
 
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
@@ -13,7 +13,15 @@ import { ScoreRing } from "@/components/analysis/score-ring";
 import { SectionBreakdownList } from "@/components/analysis/section-breakdown";
 import { SuggestionList } from "@/components/analysis/suggestion-list";
 import { IntroOfferBanner } from "@/components/analysis/intro-offer-banner";
+import {
+  formatClock,
+  useIntroCountdown,
+} from "@/components/analysis/use-intro-countdown";
+import { INTRO_COMPARE_AT_PAISE, TIERS } from "@/lib/razorpay/pricing";
 import { SCORE_LABELS, type AnalysisScores } from "@/lib/analysis-types";
+
+const INTRO_PRICE = TIERS.intro.amountPaise / 100;
+const INTRO_COMPARE_AT = INTRO_COMPARE_AT_PAISE / 100;
 
 const SECONDARY_SCORES: (keyof AnalysisScores)[] = [
   "ats",
@@ -96,28 +104,19 @@ export function AnalysisReport({ analysisId }: { analysisId: string }) {
         </Button>
       </div>
 
-      {!unlocked && (
-        <BrutalCard className="mt-8 flex gap-3 border-[#e5573f] p-5">
-          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-[#e5573f]" />
-          <div>
-            <h2 className="text-base font-bold tracking-tight">
-              This resume is likely being filtered out
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              An interview score of {scores.interview}/100 means most ATS and
-              recruiters screen it before a human reads it. We found{" "}
-              {lockedCount > 0
-                ? `several more issues below — the top ones are shown, the rest unlock with your optimized resume.`
-                : `the issues below. Generate an optimized, ATS-safe version to fix them.`}
-            </p>
+      {!unlocked ? (
+        <FilteredOutWarning
+          analysisId={analysisId}
+          interviewScore={scores.interview}
+          lockedCount={lockedCount}
+          hasUsedIntro={hasUsedIntro}
+        />
+      ) : (
+        !hasUsedIntro && (
+          <div className="mt-8">
+            <IntroOfferBanner analysisId={analysisId} />
           </div>
-        </BrutalCard>
-      )}
-
-      {!hasUsedIntro && (
-        <div className="mt-8">
-          <IntroOfferBanner analysisId={analysisId} />
-        </div>
+        )
       )}
 
       <div className="mt-10 grid items-center gap-6 lg:grid-cols-[auto_1fr]">
@@ -180,6 +179,88 @@ export function AnalysisReport({ analysisId }: { analysisId: string }) {
         </Button>
       </BrutalCard>
     </div>
+  );
+}
+
+/**
+ * The low-score warning shown until the analysis is unlocked. Doubles as a
+ * conversion surface: while the intro window is live (and the user hasn't used
+ * it yet) it carries the limited-time offer + countdown to generate a better
+ * resume; otherwise it falls back to a plain generate CTA.
+ */
+function FilteredOutWarning({
+  analysisId,
+  interviewScore,
+  lockedCount,
+  hasUsedIntro,
+}: {
+  analysisId: string;
+  interviewScore: number;
+  lockedCount: number;
+  hasUsedIntro: boolean;
+}) {
+  const { remaining, live } = useIntroCountdown(analysisId);
+  const showIntro = !hasUsedIntro;
+  const href =
+    showIntro && live
+      ? `/dashboard/checkout?analysisId=${analysisId}&offer=intro`
+      : `/dashboard/checkout?analysisId=${analysisId}`;
+
+  return (
+    <BrutalCard className="mt-8 border-[#e5573f] p-5">
+      <div className="flex gap-3">
+        <AlertTriangle className="mt-0.5 size-5 shrink-0 text-[#e5573f]" />
+        <div>
+          <h2 className="text-base font-bold tracking-tight">
+            This resume is likely being filtered out
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            An interview score of {interviewScore}/100 means most ATS and
+            recruiters screen it before a human reads it. We found{" "}
+            {lockedCount > 0
+              ? `several more issues below — the top ones are shown, the rest unlock with your optimized resume.`
+              : `the issues below. Generate an optimized, ATS-safe version to fix them.`}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-col gap-3 border-t-2 border-foreground/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          {showIntro && (
+            <>
+              <Badge variant="brand">Limited-time offer</Badge>
+              <span className="flex items-baseline gap-1.5">
+                <span className="text-sm font-medium text-muted-foreground line-through">
+                  ₹{INTRO_COMPARE_AT}
+                </span>
+                <span className="text-lg font-bold tracking-tight">
+                  ₹{INTRO_PRICE}
+                </span>
+              </span>
+              {live && (
+                <span className="flex items-center gap-1.5 rounded-full border-2 border-foreground bg-card px-2.5 py-1">
+                  <Clock className="size-3.5 text-brand" />
+                  <span className="font-mono text-xs font-bold tabular-nums">
+                    {remaining === null ? "15:00" : formatClock(remaining)}
+                  </span>
+                </span>
+              )}
+            </>
+          )}
+        </div>
+        <Button
+          variant="pill"
+          className="shrink-0"
+          render={<Link href={href} />}
+        >
+          <Sparkles className="size-4" />
+          {showIntro && live
+            ? `Generate a better resume for ₹${INTRO_PRICE}`
+            : "Generate a better resume"}
+          <ArrowRight className="size-4" />
+        </Button>
+      </div>
+    </BrutalCard>
   );
 }
 
