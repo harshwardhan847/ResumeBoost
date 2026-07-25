@@ -7,7 +7,7 @@ import type { Metadata } from "next";
  * local/dev.
  */
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://resumeboost.app"
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://resume.lopy.in"
 ).replace(/\/$/, "");
 
 export const SITE_NAME = "ResumeBoost";
